@@ -33,15 +33,21 @@ runs/<run_id>/
 - budget.json: for each call the agent, model, input tokens, output tokens,
   cost and duration, and the totals. A free call has cost 0. A value the
   provider did not return is null, never 0, because it may be an error. A
-  total with a missing value is marked as partial.
+  total with a missing value is marked as partial. If every value is missing, the total is null.
 
 The answer format of each agent is defined in its prompt file.
+
+A run starts with: python -m tribunal
+The run_id is the start date and time plus a short random part, so two runs
+never share a folder.
 
 ## 3. Behavior
 
 1. Check that the charge sheet has a defendant, an act, a question and at
    least one fact. If not, stop before any model call and name what is
    missing. Otherwise each agent would guess a different question.
+   A missing prompt file or configuration entry also stops the run before
+   any model call, and is named.
 2. Run the four advocates at the same time. Each one receives its own prompt
    and the charge sheet, and never another advocate's argument.
 3. When all four arguments are valid, run the three judges at the same time.
@@ -95,6 +101,10 @@ Judge answer
 
 Every cited fact must exist. One invented fact makes the whole answer
 invalid, even if the other cited facts are real.
+
+An extra field makes the answer invalid, because each prompt asks for
+exactly its own fields. A field with only spaces is empty. Any text around
+the JSON, other than a code fence, makes the answer invalid.
 
 Run
 - R1. A COMPLETE run has exactly 4 valid arguments and 3 valid verdicts.
