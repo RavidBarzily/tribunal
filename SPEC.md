@@ -33,7 +33,10 @@ runs/<run_id>/
 - budget.json: for each call the agent, model, input tokens, output tokens,
   cost and duration, and the totals. A free call has cost 0. A value the
   provider did not return is null, never 0, because it may be an error. A
-  total with a missing value is marked as partial. If every value is missing, the total is null.
+  total with a missing value is marked as partial. If every value is missing,
+  the total is null. Each call records the requested model and the model that
+  answered. When no model answered, the second one is null, and the protocol
+  says "no answer".
 
 The answer format of each agent is defined in its prompt file.
 
