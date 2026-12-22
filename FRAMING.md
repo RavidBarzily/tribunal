@@ -1,4 +1,4 @@
-# Tribunal - Framing (draft 2)
+# Tribunal - Framing (draft 3)
 
 ## Purpose
 The Tribunal exists so a curious person can see
@@ -19,8 +19,7 @@ cautious tone. The user gets a tilted picture without knowing it.
 - The thinkers behind the judges, who must not be misquoted
 
 ## Constraints
-- Time: the submission deadline (date not confirmed yet).
-  Working target: the last class, 12 January 2027.
+- Time: submission on 18 January 2027.
 - Money: zero. Only free models and free hosting.
 - Who builds it: me alone, with course material, my own research and AI agents.
 - Fixed by the course: the case, the charge sheet, the protocol and the
@@ -58,7 +57,3 @@ cautious tone. The user gets a tilted picture without knowing it.
 - The user acting as a judge or adding an opinion
 - Entering a different case
 - Combining the three verdicts into one
-
-## Open question
-The course site names the Socrates case, the asset pack names Jon Snow.
-Waiting for the lecturer. Only the case content would change.
