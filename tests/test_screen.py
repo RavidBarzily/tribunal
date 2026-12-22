@@ -1,0 +1,136 @@
+"""Section 3 and R2: what the user sees, in which order, and what stays hidden."""
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from answers import (
+    ADVOCATES,
+    AGENTS,
+    BROKEN_JSON,
+    JUDGES,
+    advocate_answer,
+    answer_texts,
+    judge_answer,
+    mark,
+)
+from run_helpers import (
+    case_background,
+    case_facts,
+    flat,
+    make_client,
+    names_agent,
+    read_budget,
+    read_protocol,
+    run_case,
+)
+from tribunal.run import RunResult
+
+SPLIT_VERDICTS = ["JUSTIFIED", "NOT JUSTIFIED", "NOT JUSTIFIED"]
+SAME_VERDICTS = ["NOT JUSTIFIED"] * 3
+VERDICT = r"(?:NOT )?JUSTIFIED"
+COMBINED_WORDS = re.compile(
+    r"majority|minority|unanimous|winner|\bwins?\b|\bvotes?\b|tally"
+    r"|(?:combined|final|overall|joint) (?:verdict|ruling|result|decision)"
+    r"|\bof (?:the )?(?:3|three) judges|\b[0-3] ?[-–] ?[0-3]\b",
+    re.IGNORECASE,
+)
+
+
+def run_with_verdicts(tmp_path: Path, verdicts: list[str]) -> RunResult:
+    scripts = {
+        agent: [json.dumps(judge_answer(agent, verdict))]
+        for agent, verdict in zip(JUDGES, verdicts, strict=True)
+    }
+    return run_case(tmp_path, make_client(scripts))
+
+
+def positions(screen: str, texts: list[str]) -> list[int]:
+    missing = [text for text in texts if text not in screen]
+    assert missing == []
+    return [screen.index(text) for text in texts]
+
+
+def assert_background_shown(screen: str) -> None:
+    positions(screen, [case_background(), *case_facts()])
+
+
+def test_screen_order(tmp_path: Path) -> None:
+    screen = flat(run_case(tmp_path, make_client()).screen)
+    reasons: list[str] = []
+    for agent in JUDGES:
+        reasons.extend(item["reason"] for item in judge_answer(agent)["reasons"])
+    arguments: list[str] = []
+    for agent in ADVOCATES:
+        arguments.extend(answer_texts(advocate_answer(agent)))
+    # Fact IDs are left out, because they also appear in the background.
+    arguments = [text for text in arguments if text.startswith("zz")]
+
+    background_places = positions(screen, [case_background(), *case_facts()])
+    verdict_places = [match.start() for match in re.finditer(VERDICT, screen)]
+    reason_places = positions(screen, reasons)
+    argument_places = positions(screen, arguments)
+
+    assert len(verdict_places) >= 3
+    assert max(background_places) < verdict_places[0]
+    assert verdict_places[2] < min(reason_places)
+    assert max(reason_places) < min(argument_places)
+
+
+def test_verdicts_side_by_side(tmp_path: Path) -> None:
+    result = run_with_verdicts(tmp_path, SPLIT_VERDICTS)
+    for output in (result.screen, read_protocol(result)):
+        verdict_lines = [re.findall(VERDICT, line) for line in output.splitlines()]
+        assert SPLIT_VERDICTS in verdict_lines
+
+
+@pytest.mark.parametrize("failed_judge", JUDGES)
+def test_screen_after_judge_fails(tmp_path: Path, failed_judge: str) -> None:
+    client = make_client({failed_judge: [BROKEN_JSON] * 3})
+    screen = flat(run_case(tmp_path, client).screen)
+
+    assert "INCOMPLETE" in screen
+    assert names_agent(screen, failed_judge)
+    assert_background_shown(screen)
+    for agent in ADVOCATES:
+        positions(screen, answer_texts(advocate_answer(agent)))
+    assert re.search(VERDICT, screen) is None
+    for agent in JUDGES:
+        assert mark(agent) not in screen
+
+
+@pytest.mark.parametrize("failed_advocate", ADVOCATES)
+def test_screen_after_advocate_fails(tmp_path: Path, failed_advocate: str) -> None:
+    client = make_client({failed_advocate: [BROKEN_JSON] * 3})
+    screen = flat(run_case(tmp_path, client).screen)
+
+    assert "INCOMPLETE" in screen
+    assert_background_shown(screen)
+    # The background names some advocates, so it is removed before the check.
+    rest = screen
+    for text in (case_background(), *case_facts()):
+        rest = rest.replace(text, "")
+    assert names_agent(rest, failed_advocate)
+    for agent in AGENTS:
+        assert mark(agent) not in screen
+
+
+@pytest.mark.parametrize("verdicts", [SPLIT_VERDICTS, SAME_VERDICTS])
+def test_no_combined_verdict(tmp_path: Path, verdicts: list[str]) -> None:
+    result = run_with_verdicts(tmp_path, verdicts)
+    budget = read_budget(result)
+
+    for output in (result.screen, read_protocol(result), json.dumps(budget)):
+        assert COMBINED_WORDS.findall(output) == []
+    assert set(budget) == {"calls", "totals"}
+
+
+def test_no_extra_verdict(tmp_path: Path) -> None:
+    result = run_with_verdicts(tmp_path, SPLIT_VERDICTS)
+    for output in (result.screen, read_protocol(result)):
+        shown = re.findall(VERDICT, output)
+        # A fourth, combined verdict would break the 1 to 2 ratio.
+        assert shown.count("NOT JUSTIFIED") == 2 * shown.count("JUSTIFIED")
+        assert shown != []
