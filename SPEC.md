@@ -68,6 +68,15 @@ background is the "What happened" text and the agreed facts, copied word for
 word and never summarized by a model. The reasons come right after the
 verdicts, because the first question a reader has is why.
 
+When a judge fails, the screen still shows the case background and the
+four arguments. The rulings of the other judges are hidden completely,
+because their reasons can reveal the verdict.
+
+When an advocate fails, the screen shows the case background and names the
+advocate that failed. The valid arguments are not shown, because the reader
+would see more of one side than of the other. They stay in the protocol,
+marked as not shown.
+
 ## 4. Success criteria
 
 Each one is checked with yes or no.
@@ -83,6 +92,9 @@ Judge answer
 - J2. It has a main principle, a strongest objection with an answer, and a
   doubt. None is empty.
 - J3. It has at least 2 reasons, and each cites at least one fact that exists.
+
+Every cited fact must exist. One invented fact makes the whole answer
+invalid, even if the other cited facts are real.
 
 Run
 - R1. A COMPLETE run has exactly 4 valid arguments and 3 valid verdicts.
@@ -139,7 +151,8 @@ Run
 
 ## 8. Turns
 
-- Turn 1: command line, one model for all seven agents, two output files.
+- Turn 1: command line, one main model and one backup model shared by all
+  seven agents, two output files.
 - Turn 2: several models, and a database that keeps every run with the model
   behind each agent.
 - Turn 3: a web page for running the case and reading past runs, security
