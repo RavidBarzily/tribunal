@@ -47,6 +47,7 @@ PROSE = (
     "In the end, a reader must think about duty and about harm."
 )
 BROKEN_JSON = '{"position": "text", "argument": ['
+WRONG_TYPES: list[Any] = [None, 5, True, ["text"], {"text": "text"}]
 
 
 def mark(agent: str) -> str:
@@ -131,3 +132,31 @@ def answer_texts(value: Any) -> list[str]:
 
 def missing_doubt(agent: str) -> str:
     return json.dumps(without_field(valid_answer(agent), ("doubt",)))
+
+
+def items_field(agent: str) -> str:
+    """Return the name of the list that holds the agent's points or reasons."""
+    return "reasons" if agent in JUDGES else "argument"
+
+
+def bad_answers(agent: str) -> list[str]:
+    """Return at least one answer for each format rule the agent can break."""
+    answer = valid_answer(agent)
+    items = items_field(agent)
+    changed = [
+        with_value(answer, ("doubt",), "   "),
+        with_value(answer, ("doubt",), 5),
+        with_value(answer, ("confidence",), "high"),
+        with_value(answer, (items,), answer[items][:1]),
+        with_value(answer, (items, 0, "facts"), []),
+        with_value(answer, (items, 0, "facts"), ["F99"]),
+    ]
+    if agent in JUDGES:
+        for verdict in ("GUILTY", "JUSTIFIED.", "NOT JUSTIFIED."):
+            changed.append(with_value(answer, ("verdict",), verdict))
+    else:
+        changed.append(with_value(answer, ("closing",), " ".join(["word"] * 121)))
+
+    text_around = f"Here is my answer.\n{json.dumps(answer)}"
+    unreadable = [PROSE, BROKEN_JSON, "", text_around, missing_doubt(agent)]
+    return unreadable + [json.dumps(bad_answer) for bad_answer in changed]

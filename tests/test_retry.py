@@ -9,22 +9,32 @@ from answers import (
     AGENTS,
     BROKEN_JSON,
     advocate_answer,
+    bad_answers,
     judge_answer,
     mark,
     missing_doubt,
     with_value,
 )
 from fake_client import FakeClient, Step
-from run_helpers import make_client, names_agent, run_case
+from run_helpers import favors_one_verdict, make_client, names_agent, run_case
 from tribunal.model_client import ModelUnavailable
+
+BAD_ADVOCATE = [("jon_snow", answer) for answer in bad_answers("jon_snow")]
+BAD_JUDGE = [("judge_a", answer) for answer in bad_answers("judge_a")]
 
 
 def retry_note(client: FakeClient, agent: str) -> str:
-    """Return the text that the second attempt adds to the first message."""
-    first_call, second_call = client.calls_of(agent)[:2]
-    assert second_call.system_prompt == first_call.system_prompt
-    assert second_call.user_message.startswith(first_call.user_message)
-    return second_call.user_message.removeprefix(first_call.user_message)
+    """Return the one text that every retry adds to the first message."""
+    first_call, *retries = client.calls_of(agent)
+    notes: set[str] = set()
+    for call in retries:
+        assert call.system_prompt == first_call.system_prompt
+        assert call.user_message.startswith(first_call.user_message)
+        notes.add(call.user_message.removeprefix(first_call.user_message))
+
+    # The same mistake must give the same note, so any other text shows up here.
+    assert len(notes) == 1
+    return notes.pop()
 
 
 @pytest.mark.parametrize("agent", ["jon_snow", "judge_b"])
@@ -75,17 +85,29 @@ def test_note_names_broken_rule(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("agent", ["jon_snow", "judge_a"])
 def test_note_has_no_content(tmp_path: Path, agent: str) -> None:
-    client = make_client({agent: [missing_doubt(agent)]})
+    client = make_client({agent: [missing_doubt(agent)] * 2})
     run_case(tmp_path, client)
+    assert len(client.calls_of(agent)) == 3
 
     note = retry_note(client, agent)
     assert note.strip() != ""
-    assert "JUSTIFIED" not in note
+    assert not favors_one_verdict(note)
     assert mark(agent) not in note
     other_agents = [other for other in AGENTS if other != agent]
     for other in other_agents:
         assert mark(other) not in note
         assert not names_agent(note, other)
+
+
+@pytest.mark.parametrize(("agent", "answer"), BAD_ADVOCATE + BAD_JUDGE)
+def test_note_favors_no_verdict(tmp_path: Path, agent: str, answer: str) -> None:
+    client = make_client({agent: [answer] * 2})
+    run_case(tmp_path, client)
+    assert len(client.calls_of(agent)) == 3
+
+    note = retry_note(client, agent)
+    assert note.strip() != ""
+    assert not favors_one_verdict(note)
 
 
 def test_no_note_after_unavailable(tmp_path: Path) -> None:

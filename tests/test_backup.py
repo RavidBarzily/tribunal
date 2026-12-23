@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from answers import AGENTS, BROKEN_JSON
+from answers import AGENTS, BROKEN_JSON, PROSE
 from fake_client import Call
 from run_helpers import BACKUP_MODEL, MAIN_MODEL, make_client, run_case
 from tribunal import model_client
@@ -43,8 +43,9 @@ def test_backup_only_for_one_agent(tmp_path: Path) -> None:
         assert client.models_of(agent) == [MAIN_MODEL]
 
 
-def test_no_backup_after_invalid_answer(tmp_path: Path) -> None:
-    client = make_client({"jon_snow": [BROKEN_JSON] * 2})
+@pytest.mark.parametrize("bad_answer", [BROKEN_JSON, PROSE, "", "   "])
+def test_no_backup_after_invalid_answer(tmp_path: Path, bad_answer: str) -> None:
+    client = make_client({"jon_snow": [bad_answer] * 2})
     run_case(tmp_path, client)
     assert client.models_of("jon_snow") == [MAIN_MODEL] * 3
 

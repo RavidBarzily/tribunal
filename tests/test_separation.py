@@ -22,6 +22,8 @@ from run_helpers import (
     case_facts,
     flat,
     make_client,
+    numbered_case,
+    read_arguments,
     run_case,
 )
 
@@ -86,6 +88,23 @@ def test_agent_gets_own_prompt_and_case(tmp_path: Path) -> None:
             assert line.removeprefix("- ") in call.user_message
         for number, fact in enumerate(case_facts(), start=1):
             assert re.search(rf"\bF{number}\b.*{re.escape(fact)}", call.user_message)
+
+
+def test_agent_input_is_exact(tmp_path: Path) -> None:
+    client = make_client()
+    run_case(tmp_path, client)
+    case_text = numbered_case()
+    all_arguments = {
+        agent.replace("_", " "): advocate_answer(agent) for agent in ADVOCATES
+    }
+
+    for call in client.calls:
+        assert call.system_prompt.strip() == prompt_body(PROMPTS_DIR, call.agent)
+        assert call.user_message.startswith(case_text)
+        arguments = read_arguments(call.user_message.removeprefix(case_text))
+        expected = all_arguments if call.agent in JUDGES else {}
+        assert len(arguments) == len(expected)
+        assert dict(arguments) == expected
 
 
 def test_judge_gets_four_arguments(tmp_path: Path) -> None:

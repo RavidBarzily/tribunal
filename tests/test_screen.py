@@ -1,6 +1,7 @@
 """Section 3 and R2: what the user sees, in which order, and what stays hidden."""
 
 import json
+import logging
 import re
 from pathlib import Path
 
@@ -15,36 +16,31 @@ from answers import (
     answer_texts,
     judge_answer,
     mark,
+    missing_doubt,
 )
 from run_helpers import (
+    VERDICT,
     case_background,
     case_facts,
+    favors_one_verdict,
     flat,
     make_client,
     names_agent,
     read_budget,
     read_protocol,
     run_case,
+    run_with_verdicts,
 )
-from tribunal.run import RunResult
 
 SPLIT_VERDICTS = ["JUSTIFIED", "NOT JUSTIFIED", "NOT JUSTIFIED"]
 SAME_VERDICTS = ["NOT JUSTIFIED"] * 3
-VERDICT = r"(?:NOT )?JUSTIFIED"
+WRONG_VERDICT = json.dumps(judge_answer("judge_b", "JUSTIFIED."))
 COMBINED_WORDS = re.compile(
     r"majority|minority|unanimous|winner|\bwins?\b|\bvotes?\b|tally"
     r"|(?:combined|final|overall|joint) (?:verdict|ruling|result|decision)"
     r"|\bof (?:the )?(?:3|three) judges|\b[0-3] ?[-–] ?[0-3]\b",
     re.IGNORECASE,
 )
-
-
-def run_with_verdicts(tmp_path: Path, verdicts: list[str]) -> RunResult:
-    scripts = {
-        agent: [json.dumps(judge_answer(agent, verdict))]
-        for agent, verdict in zip(JUDGES, verdicts, strict=True)
-    }
-    return run_case(tmp_path, make_client(scripts))
 
 
 def positions(screen: str, texts: list[str]) -> list[int]:
@@ -123,6 +119,23 @@ def test_screen_after_judge_fails(tmp_path: Path, failed_judge: str) -> None:
     assert re.search(VERDICT, screen) is None
     for agent in JUDGES:
         assert mark(agent) not in screen
+
+
+@pytest.mark.parametrize("answer", [WRONG_VERDICT, missing_doubt("judge_b")])
+def test_no_verdict_leaks(
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+    capfd: pytest.CaptureFixture[str],
+    answer: str,
+) -> None:
+    caplog.set_level(logging.DEBUG)
+    result = run_case(tmp_path, make_client({"judge_b": [answer] * 3}))
+    printed = capfd.readouterr()
+
+    assert result.status == "INCOMPLETE"
+    for text in (result.screen, printed.out + printed.err, caplog.text):
+        assert not favors_one_verdict(text)
+        assert [agent for agent in JUDGES if mark(agent) in text] == []
 
 
 @pytest.mark.parametrize("failed_advocate", ADVOCATES)

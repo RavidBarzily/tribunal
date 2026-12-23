@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from answers import AGENTS
+from answers import ADVOCATES, AGENTS, BROKEN_JSON, JUDGES, judge_answer, mark
 from fake_client import FakeClient, Step
 from tribunal.run import RunResult, run_tribunal
 
@@ -16,6 +16,7 @@ PROMPTS_DIR = PROJECT_DIR / "prompts"
 MAIN_MODEL = "alpha-model"
 BACKUP_MODEL = "beta-model"
 ROW_LENGTH = 6
+VERDICT = r"(?:NOT )?JUSTIFIED"
 
 ModelNames = dict[str, dict[str, str]]
 
@@ -39,6 +40,18 @@ def run_case(
     config = {"agents": shared_models() if models is None else models}
     config_path.write_text(json.dumps(config), encoding="utf-8")
     return run_tribunal(case_path, prompts_dir, config_path, tmp_path / "runs", client)
+
+
+def run_with_verdicts(
+    tmp_path: Path, verdicts: list[str], failed_agent: str | None = None
+) -> RunResult:
+    scripts = {
+        agent: [json.dumps(judge_answer(agent, verdict))]
+        for agent, verdict in zip(JUDGES, verdicts, strict=True)
+    }
+    if failed_agent is not None:
+        scripts[failed_agent] = [BROKEN_JSON] * 3
+    return run_case(tmp_path, make_client(scripts))
 
 
 def read_protocol(result: RunResult) -> str:
@@ -67,6 +80,58 @@ def names_agent(text: str, agent: str) -> bool:
     return agent.replace("_", " ") in flat(text).lower().replace("_", " ")
 
 
+def agents_in_order(line: str, words: dict[str, str]) -> list[str]:
+    """Return the agents whose word is in the line, in order of appearance."""
+    plain_line = line.lower().replace("_", " ")
+    places: dict[str, int] = {}
+    for agent, word in words.items():
+        match = re.search(rf"\b{word}\b", plain_line)
+        if match is not None:
+            places[agent] = match.start()
+    return sorted(places, key=places.__getitem__)
+
+
+def facts_beside(output: str, text: str) -> list[str]:
+    """Return the fact IDs from the line with this text to the next answer text."""
+    lines = output.splitlines()
+    start = next(idx for idx, line in enumerate(lines) if text in line)
+    block = [lines[start]]
+    for line in lines[start + 1 :]:
+        if "zz" in line:
+            break
+        block.append(line)
+    return re.findall(r"\bF\d+\b", "\n".join(block))
+
+
+def assert_facts_shown(output: str, first_facts: list[str]) -> None:
+    """Check the cited facts of every answer that the output holds."""
+    # Which answers must be there is checked in test_screen and test_protocol.
+    shown_agents = [agent for agent in AGENTS if mark(agent) in output]
+    for agent in shown_agents:
+        assert facts_beside(output, f"{mark(agent)} first ") == first_facts
+        assert facts_beside(output, f"{mark(agent)} second ") == ["F2"]
+        if agent in ADVOCATES:
+            assert facts_beside(output, f"{mark(agent)} third ") == ["F3"]
+
+
+def favors_one_verdict(text: str) -> bool:
+    """Tell whether the text names one allowed verdict more often than the other."""
+    named = re.findall(VERDICT, flat(text).upper())
+    return named.count("JUSTIFIED") != named.count("NOT JUSTIFIED")
+
+
+def read_arguments(text: str) -> list[tuple[str, dict[str, Any]]]:
+    """Read a text that holds only names, each followed by an answer as JSON."""
+    arguments: list[tuple[str, dict[str, Any]]] = []
+    while text.strip():
+        name = text.partition("{")[0]
+        answer, end = json.JSONDecoder().raw_decode(text, len(name))
+        plain_name = name.strip(" \n:#*").lower().replace("_", " ")
+        arguments.append((plain_name, answer))
+        text = text[end:]
+    return arguments
+
+
 def case_background() -> str:
     text = CASE_PATH.read_text(encoding="utf-8")
     match = re.search(r"^- \*\*What happened:\*\* (.+)$", text, re.MULTILINE)
@@ -79,3 +144,11 @@ def case_facts() -> list[str]:
     section = text.split("## Agreed factual record\n")[1].split("\n## ")[0]
     lines = section.strip().splitlines()
     return [line.removeprefix("- ") for line in lines]
+
+
+def numbered_case() -> str:
+    """Return the charge sheet text with a number before each fact."""
+    text = CASE_PATH.read_text(encoding="utf-8")
+    for number, fact in enumerate(case_facts(), start=1):
+        text = text.replace(f"- {fact}\n", f"- F{number}: {fact}\n")
+    return text.strip()
