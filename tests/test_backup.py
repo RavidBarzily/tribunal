@@ -64,10 +64,14 @@ def test_slow_call_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(model_client, "CALL_TIMEOUT_SECONDS", 0.5)
     client = make_client()
     client.before_reply = hang_on_main_model
+    start_time = time.monotonic()
     result = run_case(tmp_path, client)
+    duration = time.monotonic() - start_time
 
     assert result.status == "COMPLETE"
     assert client.models_of("jon_snow") == [MAIN_MODEL, BACKUP_MODEL]
+    # The hanging call lasts 3 seconds, so a run that waits for it is too slow.
+    assert duration < 2
 
 
 def test_time_limit_is_sixty() -> None:

@@ -25,6 +25,7 @@ from run_helpers import (
     case_background,
     case_facts,
     make_client,
+    names_agent,
     read_budget,
     read_protocol,
     run_case,
@@ -46,6 +47,15 @@ def copy_prompts_with_versions(prompts_dir: Path) -> dict[str, str]:
         assert changed != text
         path.write_text(changed, encoding="utf-8")
     return versions
+
+
+def model_lines(screen: str, agent: str, model: str) -> list[str]:
+    """Return the screen lines, in lower case, that name the agent and the model."""
+    return [
+        line.lower()
+        for line in screen.splitlines()
+        if model in line and names_agent(line, agent)
+    ]
 
 
 @pytest.mark.parametrize("scripts", [{}, FAILED_ADVOCATE, FAILED_JUDGE])
@@ -119,6 +129,13 @@ def test_protocol_and_screen_name_backup(tmp_path: Path) -> None:
     assert agent_row(protocol, "grey_worm")[1:3] == [MAIN_MODEL, "main"]
     assert BACKUP_MODEL in result.screen
     assert "backup" in result.screen.lower()
+
+    backup_lines = model_lines(result.screen, "jon_snow", BACKUP_MODEL)
+    assert backup_lines != []
+    assert all("backup" in line for line in backup_lines)
+    main_lines = model_lines(result.screen, "grey_worm", MAIN_MODEL)
+    assert main_lines != []
+    assert all("backup" not in line for line in main_lines)
 
 
 def test_reported_model_is_recorded(tmp_path: Path) -> None:

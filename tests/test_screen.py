@@ -57,6 +57,15 @@ def assert_background_shown(screen: str) -> None:
     positions(screen, [case_background(), *case_facts()])
 
 
+def assert_only_failure_named(screen: str, failed_agent: str) -> None:
+    """Check that the lines with "failed" name this agent and no other."""
+    named_agents: set[str] = set()
+    for line in screen.splitlines():
+        if "failed" in line.lower():
+            named_agents.update(agent for agent in AGENTS if names_agent(line, agent))
+    assert named_agents == {failed_agent}
+
+
 def test_screen_order(tmp_path: Path) -> None:
     screen = flat(run_case(tmp_path, make_client()).screen)
     reasons: list[str] = []
@@ -89,10 +98,12 @@ def test_verdicts_side_by_side(tmp_path: Path) -> None:
 @pytest.mark.parametrize("failed_judge", JUDGES)
 def test_screen_after_judge_fails(tmp_path: Path, failed_judge: str) -> None:
     client = make_client({failed_judge: [BROKEN_JSON] * 3})
-    screen = flat(run_case(tmp_path, client).screen)
+    result = run_case(tmp_path, client)
+    screen = flat(result.screen)
 
     assert "INCOMPLETE" in screen
     assert names_agent(screen, failed_judge)
+    assert_only_failure_named(result.screen, failed_judge)
     assert_background_shown(screen)
     for agent in ADVOCATES:
         positions(screen, answer_texts(advocate_answer(agent)))
@@ -104,7 +115,8 @@ def test_screen_after_judge_fails(tmp_path: Path, failed_judge: str) -> None:
 @pytest.mark.parametrize("failed_advocate", ADVOCATES)
 def test_screen_after_advocate_fails(tmp_path: Path, failed_advocate: str) -> None:
     client = make_client({failed_advocate: [BROKEN_JSON] * 3})
-    screen = flat(run_case(tmp_path, client).screen)
+    result = run_case(tmp_path, client)
+    screen = flat(result.screen)
 
     assert "INCOMPLETE" in screen
     assert_background_shown(screen)
@@ -113,6 +125,7 @@ def test_screen_after_advocate_fails(tmp_path: Path, failed_advocate: str) -> No
     for text in (case_background(), *case_facts()):
         rest = rest.replace(text, "")
     assert names_agent(rest, failed_advocate)
+    assert_only_failure_named(result.screen, failed_advocate)
     for agent in AGENTS:
         assert mark(agent) not in screen
 
