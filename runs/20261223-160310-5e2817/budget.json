@@ -1,0 +1,94 @@
+{
+  "calls": [
+    {
+      "agent": "daenerys_targaryen",
+      "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "input_tokens": 1756,
+      "output_tokens": 427,
+      "cost": 0,
+      "duration_seconds": 7.713768799992977
+    },
+    {
+      "agent": "grey_worm",
+      "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "input_tokens": 1701,
+      "output_tokens": 447,
+      "cost": 0,
+      "duration_seconds": 11.33395030000247
+    },
+    {
+      "agent": "jon_snow",
+      "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "input_tokens": 1755,
+      "output_tokens": 409,
+      "cost": 0,
+      "duration_seconds": 9.26597180000681
+    },
+    {
+      "agent": "tyrion_lannister",
+      "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "input_tokens": 1775,
+      "output_tokens": 439,
+      "cost": 0,
+      "duration_seconds": 9.070128000006662
+    },
+    {
+      "agent": "tyrion_lannister",
+      "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "input_tokens": 1796,
+      "output_tokens": 438,
+      "cost": 0,
+      "duration_seconds": 14.527710099995602
+    },
+    {
+      "agent": "judge_a",
+      "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "input_tokens": 3622,
+      "output_tokens": 513,
+      "cost": 0,
+      "duration_seconds": 10.63289480000094
+    },
+    {
+      "agent": "judge_b",
+      "requested_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "input_tokens": 3639,
+      "output_tokens": 530,
+      "cost": 0,
+      "duration_seconds": 92.90786579999258
+    },
+    {
+      "agent": "judge_c",
+      "requested_model": "nvidia/nemotron-3.5-lightning:free",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "input_tokens": 3637,
+      "output_tokens": 432,
+      "cost": 0,
+      "duration_seconds": 14.95651910000015
+    }
+  ],
+  "totals": {
+    "input_tokens": {
+      "value": 19681,
+      "is_partial": false
+    },
+    "output_tokens": {
+      "value": 3635,
+      "is_partial": false
+    },
+    "cost": {
+      "value": 0,
+      "is_partial": false
+    },
+    "duration_seconds": {
+      "value": 170.4088086999982,
+      "is_partial": false
+    }
+  }
+}

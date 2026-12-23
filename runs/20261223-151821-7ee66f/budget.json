@@ -1,0 +1,130 @@
+{
+  "calls": [
+    {
+      "agent": "daenerys_targaryen",
+      "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.10899999999674037
+    },
+    {
+      "agent": "daenerys_targaryen",
+      "requested_model": "google/gemma-4-26b-a4b-it:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.03200000000651926
+    },
+    {
+      "agent": "daenerys_targaryen",
+      "requested_model": "google/gemma-4-26b-a4b-it:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.031000000002677552
+    },
+    {
+      "agent": "grey_worm",
+      "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.09399999999732245
+    },
+    {
+      "agent": "grey_worm",
+      "requested_model": "google/gemma-4-26b-a4b-it:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.014999999999417923
+    },
+    {
+      "agent": "grey_worm",
+      "requested_model": "google/gemma-4-26b-a4b-it:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.03200000000651926
+    },
+    {
+      "agent": "jon_snow",
+      "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.10899999999674037
+    },
+    {
+      "agent": "jon_snow",
+      "requested_model": "google/gemma-4-26b-a4b-it:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.01600000000325963
+    },
+    {
+      "agent": "jon_snow",
+      "requested_model": "google/gemma-4-26b-a4b-it:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.031000000002677552
+    },
+    {
+      "agent": "tyrion_lannister",
+      "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.09399999999732245
+    },
+    {
+      "agent": "tyrion_lannister",
+      "requested_model": "google/gemma-4-26b-a4b-it:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.014999999999417923
+    },
+    {
+      "agent": "tyrion_lannister",
+      "requested_model": "google/gemma-4-26b-a4b-it:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.03200000000651926
+    }
+  ],
+  "totals": {
+    "input_tokens": {
+      "value": null,
+      "is_partial": true
+    },
+    "output_tokens": {
+      "value": null,
+      "is_partial": true
+    },
+    "cost": {
+      "value": null,
+      "is_partial": true
+    },
+    "duration_seconds": {
+      "value": 0.610000000015134,
+      "is_partial": false
+    }
+  }
+}
