@@ -80,6 +80,14 @@ verdicts, because the first question a reader has is why.
 The facts carry their numbers on the screen and in the protocol, so the
 reader can check what each point and reason cites.
 
+Every answer is shown with the name of the agent that wrote it, and every
+point and reason with the facts it cites, on the screen and in the protocol.
+
+An agent receives only its prompt, the numbered charge sheet and, for a
+judge, the four named arguments. The code adds nothing else except the retry
+note, because one extra sentence could steer the answer. The note may list
+both allowed verdicts, never only one.
+
 When a judge fails, the screen still shows the case background and the
 four arguments. The rulings of the other judges are hidden completely,
 because their reasons can reveal the verdict.
