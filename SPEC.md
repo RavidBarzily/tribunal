@@ -77,6 +77,9 @@ background is the "What happened" text and the agreed facts, copied word for
 word and never summarized by a model. The reasons come right after the
 verdicts, because the first question a reader has is why.
 
+The facts carry their numbers on the screen and in the protocol, so the
+reader can check what each point and reason cites.
+
 When a judge fails, the screen still shows the case background and the
 four arguments. The rulings of the other judges are hidden completely,
 because their reasons can reveal the verdict.
