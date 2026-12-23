@@ -10,3 +10,6 @@
 - Before showing an edit, check it against the limits in CLAUDE.md, including
   three indentation levels per function. Why: a new test had a fourth level,
   and I had to find it in review.
+- When SPEC.md gets a new rule, search all the tests for checks that forbid
+  what it allows. Why: an older test still banned both verdicts in the retry
+  note after I allowed them.
