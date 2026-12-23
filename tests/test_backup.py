@@ -1,4 +1,4 @@
-"""Section 5: when the backup model answers, and the 60 second limit."""
+"""Section 5: when the backup model answers, and the 300 second limit."""
 
 import time
 from pathlib import Path
@@ -75,8 +75,8 @@ def test_slow_call_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     assert duration < 2
 
 
-def test_time_limit_is_sixty() -> None:
-    assert model_client.CALL_TIMEOUT_SECONDS == 60
+def test_time_limit_is_three_hundred() -> None:
+    assert model_client.CALL_TIMEOUT_SECONDS == 300
 
 
 def test_model_comes_from_config(tmp_path: Path) -> None:

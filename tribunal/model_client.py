@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Protocol
 
-CALL_TIMEOUT_SECONDS: float = 60
+CALL_TIMEOUT_SECONDS: float = 300
 
 
 @dataclass

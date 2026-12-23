@@ -23,8 +23,13 @@ class OpenRouterClient:
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_message},
         ]
-        body = json.dumps({"model": model, "messages": messages})
-        status, content = self._send(body)
+        request = {
+            "model": model,
+            "messages": messages,
+            # Hidden reasoning makes free models too slow for the time limit.
+            "reasoning": {"enabled": False},
+        }
+        status, content = self._send(json.dumps(request))
         return read_reply(status, content)
 
     def _send(self, body: str) -> tuple[int, bytes]:

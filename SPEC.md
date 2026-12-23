@@ -143,7 +143,10 @@ Run
 - The key is read from .env by name: OPENROUTER_API_KEY.
 - Changing an agent's model needs a change in the configuration file only.
 - Changing the case needs a change in case/ and prompts/ only.
-- A call that takes longer than 60 seconds counts as failed.
+- A call that takes longer than 300 seconds counts as failed. The first real
+  runs showed that 60 seconds is too short for free models.
+- Hidden reasoning is off in every call, because it makes free models slow.
+  The reasons the user compares are in the answer itself.
 - Raise the version number in a prompt file whenever its text changes.
 - The configuration file names a main model and one backup model per agent.
 - A model is unavailable when the call times out or the provider returns an
