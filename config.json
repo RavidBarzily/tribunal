@@ -1,0 +1,32 @@
+{
+  "agents": {
+    "daenerys_targaryen": {
+      "main": "nvidia/nemotron-3.5-super-vl:free",
+      "backup": "google/gemma-4-26b-a4b-it:free"
+    },
+    "grey_worm": {
+      "main": "nvidia/nemotron-3.5-super-vl:free",
+      "backup": "google/gemma-4-26b-a4b-it:free"
+    },
+    "jon_snow": {
+      "main": "nvidia/nemotron-3.5-super-vl:free",
+      "backup": "google/gemma-4-26b-a4b-it:free"
+    },
+    "tyrion_lannister": {
+      "main": "nvidia/nemotron-3.5-super-vl:free",
+      "backup": "google/gemma-4-26b-a4b-it:free"
+    },
+    "judge_a": {
+      "main": "google/gemma-4-31b-it:free",
+      "backup": "google/gemma-4-26b-a4b-it:free"
+    },
+    "judge_b": {
+      "main": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "backup": "google/gemma-4-26b-a4b-it:free"
+    },
+    "judge_c": {
+      "main": "particle-ai/particle-1:free",
+      "backup": "google/gemma-4-26b-a4b-it:free"
+    }
+  }
+}
