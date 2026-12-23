@@ -4,3 +4,6 @@
   another tool, command or script to get the same result, even if I approved
   the plan. Why: an edit to FRAMING.md was locked, and the agent tried a
   shell command to change it.
+- Change files only with the Edit or Write tool, never with a shell command
+  or a script. Why: the agent tried to edit three test files with one Python
+  script, which hides the changes from me and can pass by my permission rules.
