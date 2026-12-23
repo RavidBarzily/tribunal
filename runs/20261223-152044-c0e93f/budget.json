@@ -1,0 +1,112 @@
+{
+  "calls": [
+    {
+      "agent": "daenerys_targaryen",
+      "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 60.01359809999121
+    },
+    {
+      "agent": "daenerys_targaryen",
+      "requested_model": "google/gemma-4-26b-a4b-it:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.37101869999605697
+    },
+    {
+      "agent": "daenerys_targaryen",
+      "requested_model": "google/gemma-4-26b-a4b-it:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.4531069000076968
+    },
+    {
+      "agent": "grey_worm",
+      "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 60.01412410000921
+    },
+    {
+      "agent": "grey_worm",
+      "requested_model": "google/gemma-4-26b-a4b-it:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.3723606999992626
+    },
+    {
+      "agent": "grey_worm",
+      "requested_model": "google/gemma-4-26b-a4b-it:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.4717551999929128
+    },
+    {
+      "agent": "jon_snow",
+      "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "input_tokens": 1755,
+      "output_tokens": 3275,
+      "cost": 0,
+      "duration_seconds": 50.34662579999713
+    },
+    {
+      "agent": "tyrion_lannister",
+      "requested_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 60.01287860001321
+    },
+    {
+      "agent": "tyrion_lannister",
+      "requested_model": "google/gemma-4-26b-a4b-it:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.5243426999950316
+    },
+    {
+      "agent": "tyrion_lannister",
+      "requested_model": "google/gemma-4-26b-a4b-it:free",
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "duration_seconds": 0.28491309999662917
+    }
+  ],
+  "totals": {
+    "input_tokens": {
+      "value": 1755,
+      "is_partial": true
+    },
+    "output_tokens": {
+      "value": 3275,
+      "is_partial": true
+    },
+    "cost": {
+      "value": 0,
+      "is_partial": true
+    },
+    "duration_seconds": {
+      "value": 232.86472389999835,
+      "is_partial": false
+    }
+  }
+}

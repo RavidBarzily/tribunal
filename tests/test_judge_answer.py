@@ -8,6 +8,7 @@ import pytest
 from answers import (
     JUDGE_GROUPS,
     JUDGE_TEXTS,
+    WRONG_TYPES,
     FieldPath,
     judge_answer,
     with_value,
@@ -59,6 +60,12 @@ def test_judge_empty_field(path: FieldPath) -> None:
 @pytest.mark.parametrize("path", JUDGE_TEXTS)
 def test_blank_field(path: FieldPath) -> None:
     assert_invalid(with_value(judge_answer(), path, "   "))
+
+
+@pytest.mark.parametrize("value", WRONG_TYPES)
+@pytest.mark.parametrize("path", JUDGE_TEXTS)
+def test_judge_text_type(path: FieldPath, value: Any) -> None:
+    assert_invalid(with_value(judge_answer(), path, value))
 
 
 @pytest.mark.parametrize("num_reasons", [2, 3])

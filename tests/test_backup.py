@@ -1,11 +1,11 @@
-"""Section 5: when the backup model answers, and the 60 second limit."""
+"""Section 5: when the backup model answers, and the 300 second limit."""
 
 import time
 from pathlib import Path
 
 import pytest
 
-from answers import AGENTS, BROKEN_JSON
+from answers import AGENTS, BROKEN_JSON, PROSE
 from fake_client import Call
 from run_helpers import BACKUP_MODEL, MAIN_MODEL, make_client, run_case
 from tribunal import model_client
@@ -43,8 +43,9 @@ def test_backup_only_for_one_agent(tmp_path: Path) -> None:
         assert client.models_of(agent) == [MAIN_MODEL]
 
 
-def test_no_backup_after_invalid_answer(tmp_path: Path) -> None:
-    client = make_client({"jon_snow": [BROKEN_JSON] * 2})
+@pytest.mark.parametrize("bad_answer", [BROKEN_JSON, PROSE, "", "   "])
+def test_no_backup_after_invalid_answer(tmp_path: Path, bad_answer: str) -> None:
+    client = make_client({"jon_snow": [bad_answer] * 2})
     run_case(tmp_path, client)
     assert client.models_of("jon_snow") == [MAIN_MODEL] * 3
 
@@ -64,14 +65,18 @@ def test_slow_call_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(model_client, "CALL_TIMEOUT_SECONDS", 0.5)
     client = make_client()
     client.before_reply = hang_on_main_model
+    start_time = time.monotonic()
     result = run_case(tmp_path, client)
+    duration = time.monotonic() - start_time
 
     assert result.status == "COMPLETE"
     assert client.models_of("jon_snow") == [MAIN_MODEL, BACKUP_MODEL]
+    # The hanging call lasts 3 seconds, so a run that waits for it is too slow.
+    assert duration < 2
 
 
-def test_time_limit_is_sixty() -> None:
-    assert model_client.CALL_TIMEOUT_SECONDS == 60
+def test_time_limit_is_three_hundred() -> None:
+    assert model_client.CALL_TIMEOUT_SECONDS == 300
 
 
 def test_model_comes_from_config(tmp_path: Path) -> None:

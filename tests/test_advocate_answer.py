@@ -11,6 +11,7 @@ from answers import (
     ADVOCATE_TEXTS,
     BROKEN_JSON,
     PROSE,
+    WRONG_TYPES,
     FieldPath,
     advocate_answer,
     judge_answer,
@@ -57,6 +58,13 @@ def test_advocate_empty_field(path: FieldPath) -> None:
 @pytest.mark.parametrize("path", ADVOCATE_TEXTS)
 def test_blank_field(path: FieldPath) -> None:
     answer = with_value(advocate_answer(), path, "   ")
+    assert_invalid(check_advocate, json.dumps(answer))
+
+
+@pytest.mark.parametrize("value", WRONG_TYPES)
+@pytest.mark.parametrize("path", ADVOCATE_TEXTS)
+def test_advocate_text_type(path: FieldPath, value: Any) -> None:
+    answer = with_value(advocate_answer(), path, value)
     assert_invalid(check_advocate, json.dumps(answer))
 
 

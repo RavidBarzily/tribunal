@@ -1,6 +1,10 @@
-"""Behaviors 2, 3 and 6 to 9, with R1 and R4: the order and result of a run."""
+"""Behaviors 2, 3 and 6 to 9, with R1 and R4: the order and result of a run.
+
+The result includes whose name and which facts stand beside each answer.
+"""
 
 import json
+import re
 import threading
 import time
 from pathlib import Path
@@ -12,14 +16,41 @@ from answers import (
     AGENTS,
     BROKEN_JSON,
     JUDGES,
+    items_field,
     mark,
     valid_answer,
     with_value,
 )
 from fake_client import Call
-from run_helpers import make_client, read_budget, read_protocol, run_case
+from run_helpers import (
+    VERDICT,
+    agents_in_order,
+    assert_facts_shown,
+    make_client,
+    read_budget,
+    read_protocol,
+    run_case,
+    run_with_verdicts,
+)
 
 OLD_TEXT = "zzoldrun"
+NAMES = {agent: agent.replace("_", " ") for agent in AGENTS}
+MARKS = {agent: mark(agent) for agent in AGENTS}
+FAILED_AGENTS = [None, "jon_snow", "judge_b"]
+
+
+def assert_names_match(
+    output: str, verdicts: dict[str, str], failed_agent: str | None
+) -> None:
+    """Compare each answer and verdict with the last names at or above it."""
+    named: list[str] = []
+    for line in output.splitlines():
+        named = agents_in_order(line, NAMES) or named
+        # A failed agent can be named, but it has no answer to compare.
+        owners = [agent for agent in named if agent != failed_agent]
+        assert agents_in_order(line, MARKS) in ([], owners)
+        expected_verdicts = [verdicts.get(owner) for owner in owners]
+        assert re.findall(VERDICT, line) in ([], expected_verdicts)
 
 
 def agents_together(tmp_path: Path, agents: tuple[str, ...]) -> list[str]:
@@ -84,6 +115,33 @@ def test_complete_run(tmp_path: Path) -> None:
         assert mark(agent) in protocol
         assert mark(agent) in result.screen
     assert "not shown" not in protocol.lower()
+
+
+@pytest.mark.parametrize("failed_agent", FAILED_AGENTS)
+@pytest.mark.parametrize("lone_judge", JUDGES)
+def test_answers_carry_right_name(
+    tmp_path: Path, lone_judge: str, failed_agent: str | None
+) -> None:
+    verdicts = {judge: "NOT JUSTIFIED" for judge in JUDGES}
+    verdicts[lone_judge] = "JUSTIFIED"
+    result = run_with_verdicts(tmp_path, list(verdicts.values()), failed_agent)
+    for output in (result.screen, read_protocol(result)):
+        assert_names_match(output, verdicts, failed_agent)
+
+
+@pytest.mark.parametrize("failed_agent", FAILED_AGENTS)
+def test_cited_facts_are_shown(tmp_path: Path, failed_agent: str | None) -> None:
+    facts = ["F5", "F8"]
+    scripts: dict[str, list[str]] = {}
+    for agent in AGENTS:
+        path = (items_field(agent), 0, "facts")
+        scripts[agent] = [json.dumps(with_value(valid_answer(agent), path, facts))]
+    if failed_agent is not None:
+        scripts[failed_agent] = [BROKEN_JSON] * 3
+
+    result = run_case(tmp_path, make_client(scripts))
+    for output in (result.screen, read_protocol(result)):
+        assert_facts_shown(output, facts)
 
 
 @pytest.mark.parametrize("agent", ADVOCATES)

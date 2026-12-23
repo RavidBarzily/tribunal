@@ -1,0 +1,32 @@
+{
+  "agents": {
+    "daenerys_targaryen": {
+      "main": "nvidia/nemotron-3.5-super-vl:free",
+      "backup": "nvidia/nemotron-3.5-lightning:free"
+    },
+    "grey_worm": {
+      "main": "nvidia/nemotron-3.5-super-vl:free",
+      "backup": "nvidia/nemotron-3-ultra-550b-a55b:free"
+    },
+    "jon_snow": {
+      "main": "nvidia/nemotron-3.5-super-vl:free",
+      "backup": "nvidia/nemotron-3.5-lightning:free"
+    },
+    "tyrion_lannister": {
+      "main": "nvidia/nemotron-3.5-super-vl:free",
+      "backup": "nvidia/nemotron-3-ultra-550b-a55b:free"
+    },
+    "judge_a": {
+      "main": "nvidia/nemotron-3.5-super-vl:free",
+      "backup": "nvidia/nemotron-3.5-lightning:free"
+    },
+    "judge_b": {
+      "main": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "backup": "nvidia/nemotron-3.5-super-vl:free"
+    },
+    "judge_c": {
+      "main": "nvidia/nemotron-3.5-lightning:free",
+      "backup": "nvidia/nemotron-3.5-super-vl:free"
+    }
+  }
+}

@@ -7,3 +7,9 @@
 - Change files only with the Edit or Write tool, never with a shell command
   or a script. Why: the agent tried to edit three test files with one Python
   script, which hides the changes from me and can pass by my permission rules.
+- Before showing an edit, check it against the limits in CLAUDE.md, including
+  three indentation levels per function. Why: a new test had a fourth level,
+  and I had to find it in review.
+- When SPEC.md gets a new rule, search all the tests for checks that forbid
+  what it allows. Why: an older test still banned both verdicts in the retry
+  note after I allowed them.

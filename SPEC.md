@@ -77,6 +77,24 @@ background is the "What happened" text and the agreed facts, copied word for
 word and never summarized by a model. The reasons come right after the
 verdicts, because the first question a reader has is why.
 
+The facts carry their numbers on the screen and in the protocol, so the
+reader can check what each point and reason cites.
+
+Every answer is shown with the name of the agent that wrote it, and every
+point and reason with the facts it cites, on the screen and in the protocol.
+
+An agent receives only its prompt, the numbered charge sheet and, for a
+judge, the four named arguments. The code adds nothing else except the retry
+note, because one extra sentence could steer the answer. The note may list
+both allowed verdicts, never only one.
+
+The arguments are in court order, prosecution first and then defense, and
+the order is the same for every judge. Any order can influence a reader, so
+this one is fixed and known.
+
+An unexpected error in one agent's call or check makes that agent fail. The
+reason is recorded, and both output files are still written.
+
 When a judge fails, the screen still shows the case background and the
 four arguments. The rulings of the other judges are hidden completely,
 because their reasons can reveal the verdict.
@@ -125,7 +143,10 @@ Run
 - The key is read from .env by name: OPENROUTER_API_KEY.
 - Changing an agent's model needs a change in the configuration file only.
 - Changing the case needs a change in case/ and prompts/ only.
-- A call that takes longer than 60 seconds counts as failed.
+- A call that takes longer than 300 seconds counts as failed. The first real
+  runs showed that 60 seconds is too short for free models.
+- Hidden reasoning is off in every call, because it makes free models slow.
+  The reasons the user compares are in the answer itself.
 - Raise the version number in a prompt file whenever its text changes.
 - The configuration file names a main model and one backup model per agent.
 - A model is unavailable when the call times out or the provider returns an
@@ -164,12 +185,10 @@ Run
 
 ## 8. Turns
 
-- Turn 1: command line, one main model and one backup model shared by all
-  seven agents, two output files.
-- Turn 2: several models, and a database that keeps every run with the model
-  behind each agent.
-- Turn 3: a web page for running the case and reading past runs, security
-  review, and the final merge-readiness evidence.
+- Turn 1: command line, free models named in the configuration file, a
+  different main model for each judge, two output files.
+- Later, only if there is time: a database of runs and a web page. They are
+  not needed to compare the three verdicts, so they are out of version 1.
 
 After each turn, update this file with what the run taught, and say why in
 the commit message.
