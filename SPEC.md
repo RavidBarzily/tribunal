@@ -182,12 +182,10 @@ Run
 
 ## 8. Turns
 
-- Turn 1: command line, one main model and one backup model shared by all
-  seven agents, two output files.
-- Turn 2: several models, and a database that keeps every run with the model
-  behind each agent.
-- Turn 3: a web page for running the case and reading past runs, security
-  review, and the final merge-readiness evidence.
+- Turn 1: command line, free models named in the configuration file, a
+  different main model for each judge, two output files.
+- Later, only if there is time: a database of runs and a web page. They are
+  not needed to compare the three verdicts, so they are out of version 1.
 
 After each turn, update this file with what the run taught, and say why in
 the commit message.
