@@ -88,6 +88,13 @@ judge, the four named arguments. The code adds nothing else except the retry
 note, because one extra sentence could steer the answer. The note may list
 both allowed verdicts, never only one.
 
+The arguments are in court order, prosecution first and then defense, and
+the order is the same for every judge. Any order can influence a reader, so
+this one is fixed and known.
+
+An unexpected error in one agent's call or check makes that agent fail. The
+reason is recorded, and both output files are still written.
+
 When a judge fails, the screen still shows the case background and the
 four arguments. The rulings of the other judges are hidden completely,
 because their reasons can reveal the verdict.
