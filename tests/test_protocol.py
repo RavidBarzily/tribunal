@@ -14,6 +14,7 @@ from answers import (
     advocate_answer,
     answer_texts,
     judge_answer,
+    missing_doubt,
     valid_answer,
 )
 from fake_client import Step, prompt_path
@@ -101,6 +102,16 @@ def test_protocol_agent_rows(tmp_path: Path) -> None:
     assert agent_row(protocol, "judge_b")[4] == "3"
     assert "503" in agent_row(protocol, "judge_b")[5]
     assert "503" not in agent_row(protocol, "judge_a")[5]
+
+
+@pytest.mark.parametrize("agent", ["jon_snow", "judge_b"])
+def test_invalid_answer_gives_failure_reason(tmp_path: Path, agent: str) -> None:
+    client = make_client({agent: [missing_doubt(agent)] * 3})
+    protocol = read_protocol(run_case(tmp_path, client))
+
+    # The broken rule must be named, so a dash or "unknown" is not enough.
+    assert "doubt" in agent_row(protocol, agent)[5].lower()
+    assert "doubt" not in agent_row(protocol, "grey_worm")[5].lower()
 
 
 def test_hidden_verdicts_are_marked(tmp_path: Path) -> None:

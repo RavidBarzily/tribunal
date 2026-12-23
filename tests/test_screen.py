@@ -88,6 +88,19 @@ def test_screen_order(tmp_path: Path) -> None:
     assert max(reason_places) < min(argument_places)
 
 
+@pytest.mark.parametrize("failed_agent", [None, "jon_snow", "judge_b"])
+def test_facts_carry_numbers(tmp_path: Path, failed_agent: str | None) -> None:
+    scripts = {} if failed_agent is None else {failed_agent: [BROKEN_JSON] * 3}
+    result = run_case(tmp_path, make_client(scripts))
+
+    for output in (result.screen, read_protocol(result)):
+        for number, fact in enumerate(case_facts(), start=1):
+            expected = [f"F{number}"]
+            fact_lines = [line for line in output.splitlines() if fact in line]
+            assert fact_lines != []
+            assert all(re.findall(r"\bF\d+\b", line) == expected for line in fact_lines)
+
+
 def test_verdicts_side_by_side(tmp_path: Path) -> None:
     result = run_with_verdicts(tmp_path, SPLIT_VERDICTS)
     for output in (result.screen, read_protocol(result)):
