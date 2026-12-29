@@ -13,3 +13,6 @@
 - When SPEC.md gets a new rule, search all the tests for checks that forbid
   what it allows. Why: an older test still banned both verdicts in the retry
   note after I allowed them.
+- When a rule depends on something only the host provides, also say what
+  happens in a local run. Why: my first plan blocked every local trial, because
+  CF-Connecting-IP exists only behind Render.
