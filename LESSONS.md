@@ -16,3 +16,6 @@
 - When a rule depends on something only the host provides, also say what
   happens in a local run. Why: my first plan blocked every local trial, because
   CF-Connecting-IP exists only behind Render.
+- When a step says to write no code yet, write none anywhere, also not a
+  temporary stub in another folder. Why: the agent built a throwaway page in a
+  temporary folder to check its tests, before I had approved any page code.
