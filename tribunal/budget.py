@@ -10,9 +10,7 @@ TOTAL_NAMES = ("input_tokens", "output_tokens", "cost", "duration_seconds")
 
 def build_budget(agent_runs: list[AgentRun]) -> dict[str, Any]:
     calls = [asdict(call) for agent_run in agent_runs for call in agent_run.calls]
-    totals = {
-        name: build_total([call[name] for call in calls]) for name in TOTAL_NAMES
-    }
+    totals = {name: build_total([call[name] for call in calls]) for name in TOTAL_NAMES}
     return {"calls": calls, "totals": totals}
 
 

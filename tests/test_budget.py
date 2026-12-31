@@ -63,7 +63,9 @@ def test_budget_totals(tmp_path: Path) -> None:
     assert totals["cost"] == {"value": pytest.approx(0.25), "is_partial": False}
 
     durations = [call["duration_seconds"] for call in budget["calls"]]
-    assert totals["duration_seconds"]["value"] == pytest.approx(sum(durations), abs=0.01)
+    assert totals["duration_seconds"]["value"] == pytest.approx(
+        sum(durations), abs=0.01
+    )
     assert totals["duration_seconds"]["is_partial"] is False
 
 
@@ -77,9 +79,7 @@ def test_free_call_costs_zero(tmp_path: Path) -> None:
     ("value_name", "known_sum"),
     [("input_tokens", 60), ("output_tokens", 120), ("cost", 0)],
 )
-def test_missing_value_is_null(
-    tmp_path: Path, value_name: str, known_sum: int
-) -> None:
+def test_missing_value_is_null(tmp_path: Path, value_name: str, known_sum: int) -> None:
     reply = make_reply("jon_snow", **{value_name: None})
     budget = read_budget(run_case(tmp_path, make_client({"jon_snow": [reply]})))
 

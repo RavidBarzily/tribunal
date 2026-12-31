@@ -17,9 +17,7 @@ from tribunal.run import SetupError
 def test_missing_prompt_is_named(tmp_path: Path, agent: str) -> None:
     prompts_dir = tmp_path / "prompts"
     file_name = prompt_path(PROMPTS_DIR, agent).name
-    shutil.copytree(
-        PROMPTS_DIR, prompts_dir, ignore=shutil.ignore_patterns(file_name)
-    )
+    shutil.copytree(PROMPTS_DIR, prompts_dir, ignore=shutil.ignore_patterns(file_name))
     client = make_client()
 
     with pytest.raises(SetupError) as error:

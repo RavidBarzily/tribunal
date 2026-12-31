@@ -24,8 +24,6 @@ class QuotaUnreadable(Exception):
 
 
 class ModelClient(Protocol):
-    def complete(
-        self, model: str, system_prompt: str, user_message: str
-    ) -> ModelReply:
+    def complete(self, model: str, system_prompt: str, user_message: str) -> ModelReply:
         """Return the reply, or raise ModelUnavailable."""
         ...

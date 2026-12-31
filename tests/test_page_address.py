@@ -98,9 +98,7 @@ def test_invalid_header_starts_nothing(tmp_path: Path, value: str) -> None:
 
 
 @pytest.mark.parametrize("headers", [{HEADER: VISITOR}, {}])
-def test_forwarded_for_changes_nothing(
-    tmp_path: Path, headers: dict[str, str]
-) -> None:
+def test_forwarded_for_changes_nothing(tmp_path: Path, headers: dict[str, str]) -> None:
     bench = PageBench(tmp_path)
     for forwarded in ("192.0.2.1", "not-an-address"):
         bench.press_with({**headers, FORWARDED: forwarded}, PROXY)

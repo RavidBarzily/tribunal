@@ -56,14 +56,31 @@ each give a separate verdict. Read FRAMING.md for the purpose and scope.
 
 ### Project
 - Case content (charge sheet, profiles) lives in files, not in code.
-- Ask before adding a dependency. python-dotenv and pg8000 are
-  approved.
+- Ask before adding a dependency. python-dotenv, pg8000, pytest-cov and
+  ruff are approved.
 
 ## Validation
 - Check the format of every model answer in code before showing it. An
   answer that fails the check is recorded as a failure.
 - Write tests from SPEC.md, not from the existing code.
 - Never weaken or delete a test to make it pass.
+
+## CI gate
+A change reaches main only through a pull request with a green "tests" check.
+Run both commands before you report work as done, and show the results:
+
+```powershell
+.venv\Scripts\python -m ruff format --check tribunal tests
+.venv\Scripts\python -m pytest --cov=tribunal --cov-report=term-missing --cov-fail-under=85
+```
+
+- Coverage floor: 85%. If coverage is below it, stop and tell me.
+- Do not write tests only to raise coverage. Tests come from SPEC.md.
+- Secrets check: no tracked .env, and no OpenRouter key or postgres URL with a
+  password in a tracked file outside tests/.
+- Fixed files check: a pull request changes nothing under case/, and only adds
+  new files under runs/.
+- Never lower the floor, edit the workflow or weaken a test to pass the gate.
 
 ## Lessons
 Read LESSONS.md before starting. When I correct you, propose one line for
