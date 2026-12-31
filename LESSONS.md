@@ -22,3 +22,5 @@
 - When a plan uses an outside service, ask where it is hosted and what its
   real address looks like. Why: my plan left out the Frankfurt region and the
   ending of a Neon address.
+- Do not use my browser or tabs to check pages; use a headless browser and open
+  finished files with Start-Process, because my browser is private.
