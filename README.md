@@ -69,6 +69,21 @@ local trials would appear there.
 DATABASE_URL=
 ```
 
+### Preview of the design
+
+```powershell
+.\.venv\Scripts\python.exe -m tribunal.preview
+```
+
+It shows the page with made-up answers, only on your computer:
+
+- <http://127.0.0.1:8001/finished>
+- <http://127.0.0.1:8001/running>
+- <http://127.0.0.1:8001/failed>
+
+It needs no key, no network and no database, and makes no model call. Its button
+starts nothing. Stop it with Ctrl+C.
+
 ### On Render
 
 1. Create a free [Neon](https://neon.com) project in Frankfurt and copy its

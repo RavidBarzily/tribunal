@@ -1,6 +1,7 @@
 """Builds protocol.md, the full record of a run."""
 
 from tribunal.agent_run import AgentRun
+from tribunal.one_line import one_line
 from tribunal.report_parts import (
     CaseRun,
     answer_blocks,
@@ -69,4 +70,4 @@ def agent_cells(agent_run: AgentRun) -> list[str]:
         failure,
     ]
     # A bar inside a cell would start a new column.
-    return [cell.replace("|", "\\|") for cell in cells]
+    return [one_line(cell).replace("|", "\\|") for cell in cells]
