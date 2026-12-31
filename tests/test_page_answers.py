@@ -18,12 +18,8 @@ from answers import (
     with_value,
 )
 from page_fakes import LATER_ID, Scripts, make_trial
-from page_helpers import (
-    LAST_COMPLETE,
-    PageBench,
-    fresh_scripts,
-    show_trial,
-)
+from page_helpers import SOURCES, PageBench, fresh_scripts, show_trial
+from page_screens import last_screen, part_of, top_screen
 from page_text import page_lines, visible_text
 from run_helpers import (
     BACKUP_MODEL,
@@ -31,13 +27,11 @@ from run_helpers import (
     VERDICT,
     assert_facts_shown,
     case_facts,
-    names_agent,
 )
 from test_run_flow import assert_names_match
 from test_screen import COMBINED_WORDS, SAME_VERDICTS, SPLIT_VERDICTS
 from tribunal.model_client import ModelReply, ModelUnavailable
 
-SOURCES = ["own", "database", "runs"]
 PAGE_KINDS = ["complete", "failed judge"]
 FIRST_FACTS = ["F5", "F8"]
 REPORTED_MODEL = "gamma-model"
@@ -70,10 +64,10 @@ def trial_lines(tmp_path: Path, source: str, scripts: Scripts) -> str:
     if source == "failed":
         scripts = {**scripts, "judge_b": [BROKEN_JSON] * 3}
         bench = show_trial(tmp_path, "own", scripts)
-        return page_lines(bench.html_pages[-1]).split(LAST_COMPLETE)[0]
+        return page_lines(top_screen(bench.html_pages[-1]))
 
     bench = show_trial(tmp_path, source, scripts)
-    return page_lines(bench.html_pages[-1]).split(LAST_COMPLETE)[1]
+    return page_lines(last_screen(bench.html_pages[-1]))
 
 
 def assert_answers_present(lines: str, source: str) -> None:
@@ -143,18 +137,15 @@ def test_answering_model_on_page(tmp_path: Path, source: str) -> None:
     # The provider can report another name than the one that was requested.
     reply = ModelReply(answer, REPORTED_MODEL, 1, 1, 0.0)
     scripts: Scripts = {"jon_snow": [ModelUnavailable("busy"), reply]}
-    lines = trial_lines(tmp_path, source, scripts).splitlines()
+    bench = show_trial(tmp_path, source, scripts)
+    screen = last_screen(bench.html_pages[-1])
 
-    assert all(BACKUP_MODEL not in line for line in lines)
-    models = (MAIN_MODEL, REPORTED_MODEL)
-    model_lines = [line for line in lines if any(name in line for name in models)]
+    assert BACKUP_MODEL not in visible_text(screen)
     for agent in AGENTS:
-        is_backup = agent == "jon_snow"
-        own_lines = [line for line in model_lines if names_agent(line, agent)]
-        assert own_lines != []
-        for line in own_lines:
-            assert (REPORTED_MODEL if is_backup else MAIN_MODEL) in line
-            assert ("backup" in line.lower()) == is_backup
+        expected = f"Answered by {MAIN_MODEL} (main model)"
+        if agent == "jon_snow":
+            expected = f"Answered by {REPORTED_MODEL} (backup model)"
+        assert visible_text(part_of(screen, agent).only("model")) == expected
 
 
 @pytest.mark.parametrize("source", [*SOURCES, "failed"])

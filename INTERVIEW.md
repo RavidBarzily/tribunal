@@ -56,6 +56,46 @@ asked, what I decided, and which choices were the assistant's proposals.
 16. **A free model is unavailable. May another model answer?**
     Yes, as long as the app says so.
 
+## Turn 3 (31 December 2026)
+
+The design:
+
+17. **Which design should the page have?**
+    Three mockups were made, and I chose option 1, the courtroom. It is now
+    docs/design/chosen-design.html.
+
+From the SPEC session. In all four I took an assistant's recommendation:
+
+18. **How do we tell new UTC run IDs from old local ones?**
+    New IDs get a Z.
+19. **How can I view the page without real model calls?**
+    With a local preview.
+20. **A reload closes what the reader opened while a trial runs. Accept it?**
+    Yes. It is recorded as a known limit.
+21. **A stored trial cannot be read reliably. What then?**
+    Say so and use the next source.
+
+From the test session. The assistant asked these seven because SPEC.md did not
+define them, and I took its recommended option each time:
+
+22. **What marks the last complete trial when another trial stands above it?**
+    The heading "Last complete trial" and a sentence: "This is a separate trial
+    from the failed one above." or "from the running one above." When it stands
+    alone, neither appears.
+23. **Which text says that a stored trial cannot be shown reliably?**
+    "The newest stored trial cannot be shown reliably, so another one is shown."
+24. **The newest complete trial in runs/ is also rejected. What comes next?**
+    The next older complete trial in runs/, until one can be shown.
+25. **What does the page say when an advocate failed, not a judge?**
+    "This trial is incomplete, so no verdict, no ruling and no argument is
+    shown."
+26. **Which text says that the answers in the preview are made up?**
+    "This is a preview. Its answers are made up."
+27. **What happens after a press in the preview?**
+    It leads back to the same screen, with no message.
+28. **How should the date of an old trial read?**
+    With a comma: "Trial of 23 December 2026, 16:03, time zone not recorded".
+
 ## Proposed by the assistant, and I kept them
 
 We did not discuss these in depth. I will check them against the first run.

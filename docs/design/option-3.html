@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tribunal, design option 3: the hall of arches</title>
+<style>
+:root{--night:#191310;--stone:#4a3c32;--stone-2:#66554740;--niche:#7a6656;--plum:#5b3550;--text:#efe4d2;--quiet:#cbb9a2;--flame:#f2b04a;--page:#d9caac;--page-2:#cdbc9b;--ink:#2a1c14;--soft:#594331;--f:min(128px,calc((100vw - 34px)/3))}
+*{box-sizing:border-box}
+body{margin:0;background:#0e0a08;color:var(--text);font:18px/1.55 Garamond,"EB Garamond","Adobe Garamond Pro",Cambria,"Times New Roman",serif;font-variant-numeric:lining-nums}
+h1,h2,h3,h4,p,dl,dd,ul,figure{margin:0}
+.sheet-label{background:#e0d8cd;color:#241a13;font:600 15px/1.4 "Segoe UI",system-ui,sans-serif;padding:12px 16px;text-align:center}
+.screen{background:var(--night);overflow:hidden;padding-bottom:56px}
+.top{position:relative;isolation:isolate;text-align:center;padding:38px 14px 30px}
+.top>.back{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+h1{font-size:22px;font-weight:400;color:var(--quiet)}
+.question{font-size:clamp(23px,2.7vw,34px);line-height:1.24;font-weight:700;margin:8px auto 12px;max-width:25em;text-wrap:balance}
+.when{color:var(--quiet)}
+button{font-family:inherit;font-size:20px;font-weight:700;line-height:1;margin-top:18px;padding:15px 30px;color:#211509;background:var(--flame);border:3px double #6b4413;border-radius:0;cursor:pointer}
+button:hover{background:#ffc566}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.arcade{background:var(--stone);border-top:12px solid #665547;border-bottom:14px solid #2f251e;display:grid;gap:18px;padding:0 5px 14px;justify-content:center}
+.group h3{position:relative;display:flex;justify-content:center;align-items:flex-start;gap:14px}
+.group h3 span{background:var(--plum);padding:14px 20px 26px;min-width:134px;text-align:center;font-size:19px;line-height:1.2;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 14px),0 100%);border-top:4px solid #a87f9b}
+.group h3 svg{width:40px;height:48px;margin-top:8px}
+.row{display:flex;justify-content:center;margin-top:6px}
+.agent{width:var(--f);display:flex;flex-direction:column}
+.niche{position:relative;aspect-ratio:200/286}
+.arch{position:absolute;inset:0;width:100%;height:100%;--open:var(--niche);--rim:#9c8672}
+.fig{display:block}
+.niche .fig{position:absolute;left:11%;bottom:0;width:78%;aspect-ratio:200/240}
+.agent figcaption{flex:1;text-align:center;padding:8px 2px 10px;font-size:16px;line-height:1.2;background:#382c24;border-top:6px solid #7d6959;min-height:6.6em}
+.agent b,.agent span{display:block}
+.agent span{color:#dccbb6}
+.agent .state{font-weight:700;color:#fff;margin-top:4px}
+.mark{position:absolute;top:3%;right:2%;width:31%;aspect-ratio:1}
+.crack{position:absolute;inset:0;width:100%;height:100%}
+.is-waiting .arch{--open:#2c231d;--rim:#5c4d41}.is-waiting .fig{filter:brightness(.42) saturate(.5)}
+.is-working .arch{--open:#8c6a45;--rim:var(--flame);animation:glow 2.6s ease-in-out infinite}
+.is-done .arch{--rim:#f3e9da}
+.is-failed .arch{--open:#48433f;--rim:#8b8580}.is-failed .fig{filter:grayscale(1) brightness(.7)}
+@keyframes glow{50%{filter:drop-shadow(0 0 9px var(--flame))}}
+@media (prefers-reduced-motion:reduce){.is-working .arch{animation:none;filter:drop-shadow(0 0 6px var(--flame))}}
+.wrap{max-width:1180px;margin:0 auto;padding:0 10px}
+h2.part{font-size:30px;line-height:1.2;text-align:center;margin:50px 0 18px}
+.book{background:var(--page);color:var(--ink);padding:24px 18px;margin-top:44px;border:solid #6b4a35;border-width:8px 6px 12px}
+.book h2{font-size:28px;line-height:1.2;margin-bottom:10px}
+.background{font-size:21px;line-height:1.45;margin-bottom:12px}
+.facts{list-style:none;padding:0}
+.facts li{display:grid;grid-template-columns:2em 1fr;gap:6px;padding:8px 0}
+.facts b{color:#6d3a5d}
+.verdicts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.verdict{background:var(--stone);border-top:8px solid #7d6959;text-align:center;display:flex;flex-direction:column;align-items:center;padding-top:14px}
+.verdict .fig{width:min(120px,80%);aspect-ratio:200/240}
+.verdict h3{font-size:clamp(17px,2vw,23px);line-height:1.25;width:100%;padding-top:8px;border-top:6px solid #7d6959}
+.lens{font-size:clamp(13px,1.5vw,18px);line-height:1.22;color:#dccbb6;padding:0 3px 10px;flex:1}
+.word{width:100%;min-height:3em;display:grid;place-items:center;background:var(--plum);color:#fff;font-weight:700;font-size:clamp(15px,2vw,25px);line-height:1.15}
+.rulings{display:grid;gap:18px;margin-top:18px}
+.ruling{background:var(--page);color:var(--ink);padding:18px 16px 24px}
+.ruling h4{font-size:23px;margin-bottom:6px}
+dt{font-weight:700;color:#6d3a5d;margin-top:14px}
+.cites{white-space:nowrap;font-weight:700}
+.model{font-size:15px;line-height:1.4;color:var(--soft);overflow-wrap:anywhere;margin-top:16px}
+.spread{display:grid;gap:18px;align-items:start}
+.leaf{background:var(--page);color:var(--ink);border:solid #6b4a35;border-width:8px 6px 12px;padding:18px 14px 20px;min-width:0}
+.leaf h3{font-size:24px;text-align:center;margin-bottom:8px}
+details{border-top:2px solid #a08a68}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:10px 4px}
+summary::-webkit-details-marker{display:none}
+summary .fig{width:72px;aspect-ratio:200/240;flex:none;background:var(--niche);border-radius:50% 50% 0 0/34% 34% 0 0}
+summary b{display:block;font-size:21px;line-height:1.2}
+summary span span{color:var(--soft)}
+summary::after{content:"Open";margin-left:auto;text-decoration:underline;text-underline-offset:4px}
+details[open] summary::after{content:"Close"}
+summary:hover{background:var(--page-2)}
+.leaf :focus-visible{outline-color:#3b1d30}
+.body{padding:0 4px 18px}
+.notice{text-align:center;max-width:720px;margin:34px auto 0;font-size:20px}
+.notice strong{display:block;font-size:30px;line-height:1.25}
+.answers{max-width:720px;margin:22px auto 0;padding:0;list-style:none}
+.answers li{padding:8px 0;border-top:1px solid #66564a;overflow-wrap:anywhere}
+.last{margin-top:46px;padding:18px;border:2px dashed #8d7864;text-align:center;color:var(--quiet)}
+.key{background:#e0d8cd;color:#241a13;padding:22px 10px 30px;font-family:"Segoe UI",system-ui,sans-serif;font-size:15px;--f:min(128px,calc((100vw - 34px)/4))}
+.key .row{margin:16px 0}
+.key .agent figcaption{min-height:0}
+.key p{max-width:640px;margin:0 auto;text-align:center;overflow-wrap:anywhere}
+@media (min-width:1000px){
+.arcade{grid-template-columns:auto auto auto;gap:0 20px;--f:min(156px,calc((100vw - 80px)/7))}
+.agent figcaption{font-size:17px}
+.book{display:grid;grid-template-columns:1fr 1fr;padding:0;background:linear-gradient(90deg,var(--page) 44%,#a9966f 50%,var(--page) 56%)}
+.book>div{padding:34px 48px 38px}
+.rulings{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:0}
+.ruling{padding:8px 24px 28px}
+.ruling h4{display:none}
+.spread{grid-template-columns:1fr 1fr;gap:0}
+.leaf{padding:26px 34px 30px}
+.leaf:first-child{border-right-width:2px}.leaf:last-child{border-left-width:2px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="calm" stroke-linecap="round" stroke-linejoin="round">
+<path d="M79 91Q86 85.5 93 91Q86 95.5 79 91ZM107 91Q114 85.5 121 91Q114 95.5 107 91Z" fill="#f6efe2" stroke="#1d1720" stroke-width="1.6"/>
+<circle cx="86" cy="90.6" r="2.9" fill="#2c211d"/><circle cx="114" cy="90.6" r="2.9" fill="#2c211d"/>
+<path d="M77 82Q86 79 94 82M106 82Q114 79 123 82" fill="none" stroke="var(--brow)" stroke-width="3.2"/>
+<path d="M100 92L97 105Q100 107.5 104 105" fill="none" stroke="var(--shade)" stroke-width="2.2"/>
+<path d="M91 116H109" fill="none" stroke="#6b3a35" stroke-width="2.6"/>
+</g>
+<g id="head" stroke="#1d1720" stroke-width="2.4" stroke-linejoin="round">
+<path d="M87 118V150Q100 162 113 150V118Z" fill="var(--shade)"/>
+<ellipse cx="73.5" cy="95" rx="5" ry="8" fill="var(--skin)"/><ellipse cx="126.5" cy="95" rx="5" ry="8" fill="var(--skin)"/>
+<path d="M74 84Q74 55 100 55Q126 55 126 84L125 101Q122 119 110 127Q100 133 90 127Q78 119 75 101Z" fill="var(--skin)"/>
+</g>
+<path id="lips" d="M88 116Q100 109 112 116Q100 124 88 116Z" fill="var(--skin)"/>
+<g id="robe" stroke="#1d1720" stroke-width="2.4" stroke-linejoin="round">
+<path d="M24 240Q26 176 64 160L88 148Q100 160 112 148L136 160Q174 176 176 240Z" fill="#2f2b38"/>
+<path d="M50 240Q50 200 62 178M150 240Q150 200 138 178M78 240L82 200M122 240L118 200" fill="none" stroke="#4b4657"/>
+<path d="M84 147Q100 164 116 147L124 160L112 200Q100 207 88 200L76 160Z" fill="#ece6d8"/>
+</g>
+<symbol id="queen" viewBox="0 0 200 240"><g style="--skin:#eec7a6;--shade:#cf9f7e;--brow:#6d3f22" stroke-linejoin="round" stroke-linecap="round">
+<g stroke="#1d1720" stroke-width="2.4">
+<path d="M170 240Q200 214 198 128Q176 150 160 182L150 240Z" fill="#59656f"/><path d="M196 136Q184 180 168 222M178 156Q174 186 162 212" fill="none"/>
+<path d="M100 42Q62 42 60 86Q60 108 50 126Q38 148 48 172Q42 190 56 208L144 208Q158 190 152 172Q162 148 150 126Q140 108 140 86Q138 42 100 42Z" fill="#7c4629"/>
+<path d="M24 240Q26 178 62 164L86 152Q100 166 114 152L138 164Q174 178 176 240Z" fill="#2f4a78"/>
+<path d="M84 240L92 178M116 240L108 178" fill="none" stroke="#4d6a9c"/></g>
+<use href="#head"/>
+<g stroke="#1d1720" stroke-width="2.4">
+<path d="M72 160Q100 184 128 160L134 168Q100 196 66 168Z" fill="#c9a24e"/><circle cx="100" cy="184" r="6.5" fill="#8fb3c9"/>
+<path d="M100 54Q80 60 76 84Q74 106 68 122Q58 142 66 162Q58 180 66 200Q50 194 46 176Q40 156 52 138Q62 116 62 88Q64 46 100 44Q136 46 138 88Q138 116 148 138Q160 156 154 176Q150 194 134 200Q142 180 134 162Q142 142 132 122Q126 106 124 84Q120 60 100 54Z" fill="#9c5c36"/>
+<path d="M58 184Q50 160 62 138M142 184Q150 160 138 138" fill="none" stroke="#c98a5c"/>
+<path d="M70 56L66 32L82 42L91 24L100 40L109 24L118 42L134 32L130 56Q100 46 70 56Z" fill="#dcb457"/><path d="M71 51Q100 41 129 51" fill="none" stroke="#a87a38"/>
+</g><use href="#calm"/>
+<g stroke="#1d1720" stroke-width="2.4">
+<path d="M150 240Q146 214 158 200Q168 188 162 176Q150 178 138 172Q130 168 135 160Q146 150 160 148Q180 146 186 164Q192 184 182 204Q176 220 180 240Z" fill="#7f8f99"/>
+<path d="M172 150L188 134L184 160ZM162 148L170 130L176 150Z" fill="#d8d0bd"/>
+<path d="M187 172L197 176L188 184L195 192L184 198" fill="#59656f"/>
+<path d="M160 206Q168 210 176 206M156 218Q166 224 176 218M156 230Q166 236 178 230" fill="none" stroke="#59656f"/>
+<path d="M139 167Q150 171 162 168" fill="none"/><circle cx="162" cy="158" r="3.4" fill="#e9c46a" stroke-width="1.6"/><circle cx="141" cy="161" r="1" fill="#1d1720"/></g>
+</g></symbol>
+<symbol id="soldier" viewBox="0 0 200 240"><g style="--skin:#9a6a48;--shade:#774d33;--brow:#2a1c17" stroke-linejoin="round" stroke-linecap="round">
+<g stroke="#1d1720" stroke-width="2.4">
+<path d="M31 30H37V240H31Z" fill="#8a6a46"/><path d="M34 2L43 24L34 38L25 24Z" fill="#c4c8cf"/><path d="M34 6V36" stroke="#858b96"/>
+<path d="M24 240Q26 180 62 164L86 152Q100 164 114 152L138 164Q174 180 176 240Z" fill="#7c8593"/>
+<path d="M60 180q8 9 16 0q8 9 16 0q8 9 16 0q8 9 16 0q8 9 16 0M52 196q8 9 16 0q8 9 16 0q8 9 16 0q8 9 16 0q8 9 16 0M60 212q8 9 16 0q8 9 16 0q8 9 16 0q8 9 16 0M52 228q8 9 16 0q8 9 16 0q8 9 16 0q8 9 16 0" fill="none" stroke="#4f5663"/>
+<path d="M22 212Q22 172 58 162Q72 172 66 188Q48 196 46 214Z" fill="#a0a8b4"/><path d="M178 212Q178 172 142 162Q128 172 134 188Q152 196 154 214Z" fill="#a0a8b4"/></g>
+<use href="#head"/>
+<g stroke="#1d1720" stroke-width="2.4">
+<path d="M78 152Q100 172 122 152L126 164Q100 184 74 164Z" fill="#a0a8b4"/>
+<path d="M68 112Q62 40 100 40Q138 40 132 112L123 116Q128 74 100 74Q72 74 77 116Z" fill="#a0a8b4"/><path d="M100 41V74M72 78Q82 66 100 66Q118 66 128 78" fill="none" stroke="#6d7583"/>
+</g><use href="#calm"/>
+<g stroke="#1d1720" stroke-width="2.4"><rect x="24" y="188" width="20" height="21" rx="7" fill="var(--skin)"/><path d="M36 194H44M36 200H44" stroke="var(--shade)"/>
+<circle cx="152" cy="200" r="38" fill="#6a5237"/><circle cx="152" cy="200" r="38" fill="none" stroke="#1d1720" stroke-width="9"/><circle cx="152" cy="200" r="38" fill="none" stroke="#a0a8b4" stroke-width="5"/>
+<path d="M152 166V234M118 200H186" stroke="#4c3a27"/><circle cx="152" cy="200" r="11" fill="#c4c8cf"/></g>
+</g></symbol>
+<symbol id="fighter" viewBox="0 0 200 240"><g style="--skin:#dcb191;--shade:#b78867;--brow:#241c1e" stroke-linejoin="round" stroke-linecap="round">
+<g stroke="#1d1720" stroke-width="2.4">
+<path d="M28 178V34L34 20L40 34V178Z" fill="#c4c8cf"/><path d="M34 34V176" stroke="#858b96"/>
+<path d="M100 40Q64 42 64 88Q62 116 70 132H130Q138 116 136 88Q136 42 100 40Z" fill="#2b2326"/>
+<path d="M22 240Q24 184 60 166H140Q176 184 178 240Z" fill="#4b5a62"/><path d="M84 240V180M116 240V180" stroke="#6b7b84"/></g>
+<use href="#head"/>
+<g stroke="#1d1720" stroke-width="2.4">
+<path d="M75 100Q80 108 90 109Q100 106 110 109Q120 108 125 100Q124 124 110 131Q100 137 90 131Q76 124 75 100Z" fill="#33292b" stroke-width="1.6"/><use href="#lips" stroke="none"/>
+<path d="M100 56Q116 62 124 90Q130 100 130 118Q142 104 138 82Q138 40 100 38Q62 40 62 82Q58 104 70 118Q70 100 76 90Q84 72 100 56Z" fill="#2b2326"/><path d="M100 42Q78 48 72 78M104 42Q124 50 130 80" fill="none" stroke="#55474a"/>
+<path d="M84 140L70 148L62 146L56 158L44 160L42 172L28 178L30 190L16 200L22 210L14 224L24 230L20 240H66L70 226L62 218L72 206L66 196L80 188L76 178L92 172L100 184L108 172L124 178L120 188L134 196L128 206L138 218L130 226L134 240H180L176 230L186 224L178 210L184 200L170 190L172 178L158 172L156 160L144 158L138 146L130 148L116 140Q100 160 84 140Z" fill="#7d6a58"/>
+<path d="M66 160L62 170M52 174L48 184M40 196L36 206M56 196L52 206M74 164L70 176M46 216L42 226M134 160L138 170M148 174L152 184M126 164L130 176" stroke="#a8927b"/></g><use href="#calm"/>
+<g stroke="#1d1720" stroke-width="2.4"><path d="M14 176H54V184H14Z" fill="#a0a8b4"/><rect x="29" y="184" width="10" height="30" fill="#5c4430"/><circle cx="34" cy="219" r="6" fill="#a0a8b4"/><rect x="23" y="188" width="21" height="21" rx="7" fill="var(--skin)"/><path d="M35 194H44M35 200H44" stroke="var(--shade)"/>
+<path d="M126 240L130 224L126 218L136 208H182L192 218L188 224L194 240Z" fill="#e3e2e0"/>
+<path d="M136 176L132 142L152 160ZM184 176L188 142L168 160Z" fill="#f2f0ec"/><path d="M139 166L138 152L147 161ZM181 166L182 152L173 161Z" fill="#b9b3b0" stroke="none"/>
+<path d="M150 160H170Q186 164 188 182L194 194L184 198L172 216Q160 226 148 216L136 198L126 194L132 182Q134 164 150 160Z" fill="#f2f0ec"/>
+<path d="M151 190Q160 182 169 190L170 212Q160 220 150 212Z" fill="#fff" stroke="#b9b3b0"/><path d="M153 203Q160 200 167 203L160 211Z" fill="#1d1720"/><path d="M160 211V216M152 217Q160 220 168 217" fill="none"/>
+<ellipse cx="147" cy="186" rx="4" ry="3" fill="#d9a441" stroke-width="1.6"/><ellipse cx="173" cy="186" rx="4" ry="3" fill="#d9a441" stroke-width="1.6"/><circle cx="147" cy="186" r="1.3"/><circle cx="173" cy="186" r="1.3"/></g>
+</g></symbol>
+<symbol id="counsellor" viewBox="0 0 200 240"><g style="--skin:#e8bd9b;--shade:#c3916e;--brow:#5b3a24" stroke-linejoin="round" stroke-linecap="round">
+<g stroke="#1d1720" stroke-width="2.4"><path d="M24 240Q26 180 62 164L86 152Q100 164 114 152L138 164Q174 180 176 240Z" fill="#6b4a5e"/><path d="M100 176V240"/><path d="M52 240Q52 204 62 184M148 240Q148 204 138 184" fill="none" stroke="#8d6a80"/></g>
+<use href="#head"/>
+<g stroke="#1d1720" stroke-width="2.4">
+<path d="M76 160L80 134Q100 158 120 134L124 160L100 182Z" fill="#8d6a80"/><path d="M100 152V182"/>
+<path d="M66 172Q100 236 134 172" fill="none" stroke="#1d1720" stroke-width="7"/><path d="M66 172Q100 236 134 172" fill="none" stroke="#d1a955" stroke-width="3.6" stroke-dasharray="5 4"/>
+<path d="M86 111Q100 104 114 111L113 125Q108 137 100 138Q92 137 87 125Z" fill="#7a5234" stroke-width="1.6"/><use href="#lips" stroke="none"/>
+<path d="M75 96Q66 92 68 74Q70 42 104 42Q134 44 132 74Q134 92 125 96Q126 78 116 68Q98 76 82 70Q76 80 75 96Z" fill="#7a5234"/><path d="M80 64Q92 52 112 52M84 58Q96 47 114 47" fill="none" stroke="#a37750"/>
+</g><use href="#calm"/>
+<g stroke="#1d1720" stroke-width="2.4">
+<path d="M40 214L36 186Q14 160 24 116Q48 132 46 168L41 186Z" fill="#eee8dc"/><path d="M27 124Q34 156 39 208M24 150L33 154M27 166L35 168M44 146L34 150M46 162L37 166" fill="none" stroke="#9b9384"/>
+<rect x="28" y="190" width="22" height="20" rx="7" fill="var(--skin)"/><path d="M41 196H50M41 202H50" stroke="var(--shade)"/>
+<path d="M126 176L178 166Q184 166 185 172L190 220L136 232Q130 232 129 226Z" fill="#3e5a66"/><path d="M130 224L188 212L190 220L136 232Q130 232 130 224Z" fill="#eee8dc"/><path d="M137 184L176 176L179 204L141 212Z" fill="none" stroke="#d1a955"/>
+<rect x="150" y="214" width="24" height="17" rx="7" fill="var(--skin)"/><path d="M158 214V222M166 214V222" stroke="var(--shade)"/></g>
+</g></symbol>
+<symbol id="judge-a" viewBox="0 0 200 240"><g style="--skin:#e6bfa2;--shade:#c0937a;--brow:#a9a4a2" stroke-linejoin="round" stroke-linecap="round"><use href="#robe"/><use href="#head"/>
+<g stroke="#1d1720" stroke-width="2.4"><path d="M74 90Q78 106 90 109Q100 105 110 109Q122 106 126 90Q132 130 118 146Q100 160 82 146Q68 130 74 90Z" fill="#c9c5c1"/><use href="#lips" stroke="none"/><path d="M84 124Q86 138 92 146M116 124Q114 138 108 146M100 128V150" fill="none" stroke="#98938f"/>
+<path d="M76 92Q64 90 66 72Q70 46 100 45Q130 46 134 72Q136 90 124 92Q124 70 100 66Q76 70 76 92Z" fill="#c9c5c1"/><path d="M80 62Q90 53 104 53" fill="none" stroke="#98938f"/></g>
+<path d="M79 97Q84 99 90 97M110 97Q116 99 121 97" fill="none" stroke="var(--shade)" stroke-width="1.6"/><use href="#calm"/><text x="100" y="192" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="30" fill="#1d1720">A</text></g></symbol>
+<symbol id="judge-b" viewBox="0 0 200 240"><g style="--skin:#c99470;--shade:#a06f50;--brow:#33262a" stroke-linejoin="round" stroke-linecap="round">
+<g stroke="#1d1720" stroke-width="2.4"><circle cx="100" cy="36" r="15" fill="#3c2c30"/><path d="M90 32Q100 24 110 32" fill="none" stroke="#6a5258"/><path d="M100 42Q64 42 66 90Q66 104 74 112H126Q134 104 134 90Q136 42 100 42Z" fill="#3c2c30"/></g>
+<use href="#robe"/><use href="#head"/>
+<g stroke="#1d1720" stroke-width="2.4"><path d="M75 94Q64 88 66 70Q72 43 100 43Q128 43 134 70Q136 88 125 94Q124 68 100 60Q76 68 75 94Z" fill="#3c2c30"/><path d="M96 48Q80 52 74 70M104 48Q120 52 126 70" fill="none" stroke="#6a5258"/></g>
+<use href="#calm"/><text x="100" y="192" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="30" fill="#1d1720">B</text></g></symbol>
+<symbol id="judge-c" viewBox="0 0 200 240"><g style="--skin:#7d553c;--shade:#5d3c29;--brow:#1f1614" stroke-linejoin="round" stroke-linecap="round"><use href="#robe"/><use href="#head"/>
+<path d="M84 64Q92 59 102 60" fill="none" stroke="#a87c5d" stroke-width="3"/><path d="M84 107Q87 111 86 117M116 107Q113 111 114 117M90 74Q100 72 110 74" fill="none" stroke="var(--shade)" stroke-width="1.8"/>
+<use href="#calm"/><text x="100" y="192" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="30" fill="#1d1720">C</text></g></symbol>
+<symbol id="arch" viewBox="0 0 200 286" preserveAspectRatio="none"><path d="M18 286V124Q22 48 100 10Q178 48 182 124V286Z" fill="var(--open)" stroke="var(--rim)" stroke-width="7"/><path d="M4 124H26V286H4ZM174 124H196V286H174Z" fill="#7d6959" stroke="#2f251e" stroke-width="2.4"/><path d="M0 112H30V126H0ZM170 112H200V126H170Z" fill="#9c8672" stroke="#2f251e" stroke-width="2.4"/></symbol>
+<symbol id="seal" viewBox="0 0 60 60"><path d="M30 3L38 8L47 7L50 16L57 22L54 31L56 40L47 44L42 53L32 51L23 56L17 48L7 45L8 35L3 27L10 20L11 10L21 10Z" fill="#a87f9b" stroke="#191310" stroke-width="2.4"/><circle cx="30" cy="30" r="15" fill="#6d4460" stroke="#191310" stroke-width="1.6"/><path d="M22 30L28 37L39 23" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="torch" viewBox="0 0 60 60"><path d="M30 2Q44 16 40 28Q38 36 30 36Q20 36 20 26Q20 18 26 14Q26 20 30 20Q33 12 30 2Z" fill="#f2b04a" stroke="#191310" stroke-width="2.4"/><path d="M22 35H38L34 58H26Z" fill="#8a6547" stroke="#191310" stroke-width="2.4"/></symbol>
+<symbol id="torch-out" viewBox="0 0 60 60"><path d="M30 30Q22 24 30 18Q38 12 30 4" fill="none" stroke="#d3cbc3" stroke-width="4" stroke-linecap="round"/><path d="M22 35H38L34 58H26Z" fill="#6a625b" stroke="#191310" stroke-width="2.4"/></symbol>
+<symbol id="crack" viewBox="0 0 100 143" preserveAspectRatio="none"><path d="M66 14L76 34L70 50L88 68L78 98L92 143M30 22L22 40L30 52L10 72" fill="none" stroke="#0e0a08" stroke-width="4"/></symbol>
+<symbol id="vault" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice"><rect width="1200" height="380" fill="#211915"/>
+<g fill="none" stroke="#3a2d25" stroke-width="12"><path d="M0 380Q10 90 200 20Q390 90 400 380Q410 90 600 20Q790 90 800 380Q810 90 1000 20Q1190 90 1200 380"/><path d="M200 20V-10M600 20V-10M1000 20V-10" /></g>
+<g fill="none" stroke="#2d231d" stroke-width="6"><path d="M40 380Q60 130 200 60Q340 130 360 380M440 380Q460 130 600 60Q740 130 760 380M840 380Q860 130 1000 60Q1140 130 1160 380"/></g></symbol>
+</defs></svg>
+
+<p class="sheet-label">Screen 1 of 3: a finished trial</p>
+<main class="screen">
+<header class="top"><svg class="back" aria-hidden="true"><use href="#vault"/></svg><h1>Tribunal</h1>
+<h2 class="question">Was Jon Snow justified in killing Daenerys Targaryen on purpose? Judge this by what he knew at that moment, and by what he could sensibly expect to happen next.</h2>
+<p class="when">Trial of 23 December 2026, 16:03</p>
+<form><button type="button">Start a trial</button></form></header>
+<div class="arcade">
+<section class="group"><h3><svg aria-hidden="true"><use href="#torch"/></svg><span>Prosecution</span><svg aria-hidden="true"><use href="#torch"/></svg></h3><div class="row">
+<figure class="agent"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#queen"/></svg></div><figcaption><b>Daenerys Targaryen</b><span>Prosecution</span></figcaption></figure>
+<figure class="agent"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#soldier"/></svg></div><figcaption><b>Grey Worm</b><span>Prosecution</span></figcaption></figure></div></section>
+<section class="group"><h3><svg aria-hidden="true"><use href="#torch"/></svg><span>Judges</span><svg aria-hidden="true"><use href="#torch"/></svg></h3><div class="row">
+<figure class="agent"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#judge-a"/></svg></div><figcaption><b>Judge A</b><span>Duty and Right</span></figcaption></figure>
+<figure class="agent"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#judge-b"/></svg></div><figcaption><b>Judge B</b><span>Harm and Liberty</span></figcaption></figure>
+<figure class="agent"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#judge-c"/></svg></div><figcaption><b>Judge C</b><span>Power and Responsibility</span></figcaption></figure></div></section>
+<section class="group"><h3><svg aria-hidden="true"><use href="#torch"/></svg><span>Defense</span><svg aria-hidden="true"><use href="#torch"/></svg></h3><div class="row">
+<figure class="agent"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#fighter"/></svg></div><figcaption><b>Jon Snow</b><span>Defense</span></figcaption></figure>
+<figure class="agent"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#counsellor"/></svg></div><figcaption><b>Tyrion Lannister</b><span>Defense</span></figcaption></figure></div></section>
+</div>
+<div class="wrap">
+<section class="book"><div><h2>Case background</h2>
+<p class="background">After the fall of King’s Landing, Jon Snow stabbed Daenerys Targaryen to death in the throne room. He did it on purpose.</p>
+<ul class="facts">
+<li><b>F1</b><span>Daenerys had claimed the Iron Throne. She commanded the dragon Drogon, the Unsullied army, and the Dothraki riders.</span></li>
+<li><b>F2</b><span>The defenses of King’s Landing had collapsed, and the bells had rung to signal surrender. Daenerys then kept attacking the city with Drogon. She killed huge numbers of soldiers and ordinary people.</span></li>
+<li><b>F3</b><span>Jon saw the city destroyed and its people killed. He also saw Grey Worm, acting on Daenerys’s authority, execute Lannister soldiers who had surrendered.</span></li>
+</ul></div><div><ul class="facts">
+<li><b>F4</b><span>After the battle, Daenerys gave a public speech. She called the conquest a liberation. She said she planned to free other lands beyond King’s Landing in the same way.</span></li>
+<li><b>F5</b><span>Tyrion warned Jon that Daenerys was a danger to others, including Jon’s sisters. Jon then asked Daenerys to spare Tyrion and to show mercy to people who opposed her. As Jon understood her answer, she refused.</span></li>
+<li><b>F6</b><span>Jon met Daenerys alone in the throne room. She was not attacking him when he stabbed her. She had no trial and no warning.</span></li>
+<li><b>F7</b><span>Jon loved Daenerys and had sworn loyalty to her. By birth, he also had his own claim to the throne, which competed with hers. He had said many times that he did not want to use it.</span></li>
+<li><b>F8</b><span>Earlier, Daenerys had freed enslaved people. She had also fought the Army of the Dead, and she lost much in that war, both personally and militarily.</span></li>
+</ul></div></section>
+<section><h2 class="part">Verdicts</h2>
+<div class="verdicts">
+<div class="verdict"><svg class="fig" aria-hidden="true"><use href="#judge-a"/></svg><h3>Judge A</h3><p class="lens">Duty and Right (Kant)</p><p class="word">NOT JUSTIFIED</p></div>
+<div class="verdict"><svg class="fig" aria-hidden="true"><use href="#judge-b"/></svg><h3>Judge B</h3><p class="lens">Harm and Liberty (Mill)</p><p class="word">JUSTIFIED</p></div>
+<div class="verdict"><svg class="fig" aria-hidden="true"><use href="#judge-c"/></svg><h3>Judge C</h3><p class="lens">Power and Responsibility (Arendt)</p><p class="word">NOT JUSTIFIED</p></div>
+</div>
+<div class="rulings">
+<article class="ruling"><h4>Ruling of Judge A</h4><dl>
+<dt>Main principle</dt><dd>A person may not execute another on his own authority without a lawful public process, even to prevent predicted future harm; every person must be treated as an end, never only as a means to be removed.</dd>
+<dt>Reason 1</dt><dd>Jon followed a rule that one individual may privately kill a ruler based on his own judgment of future danger, without trial or warning; this rule cannot be universalized as a public law, because it would allow every private person to become judge, jury, and executioner over political rivals under the cover of prevention. <span class="cites">[F5, F6]</span></dd>
+<dt>Reason 2</dt><dd>Jon treated Daenerys only as an obstacle to be removed: he met her alone, she was not attacking him, he gave her no trial and no warning, and he killed her by deception despite his sworn loyalty, using her merely as a means to stop his predicted future wars. <span class="cites">[F6, F7]</span></dd>
+<dt>Reason 3</dt><dd>No lawful public authority remained to authorize execution, and Jon did not create one; he acted in secret as a private person, replacing the ruler by his own hand rather than submitting the question to any court, council, or legal order. <span class="cites">[F1, F2, F3, F6]</span></dd>
+<dt>Strongest objection</dt><dd>Daenerys had just massacred a surrendered city and publicly announced plans to repeat that conquest elsewhere, so waiting for any public process would allow more predictable mass killing, making Jon’s act a necessary defense of innocent lives.</dd>
+<dt>Answer to it</dt><dd>Fear of future harm does not give one man a private right to stab an unarmed person; arrest, restraint, withdrawal of support, or public accusation were conceivable alternatives, and even in collapse a private execution without process reproduces the lawless force Kant rejects, leaving only each person’s private prediction as the new rule of the realm.</dd>
+<dt>Doubt</dt><dd>Whether immediate restraint was genuinely impossible because Drogon or the Unsullied would have killed Jon the moment he tried to arrest Daenerys, leaving killing as the only physically available means to stop an imminent massacre.</dd></dl>
+<p class="model">Answered by nvidia/nemotron-3.5-super-vl:free (main model)</p></article>
+<article class="ruling"><h4>Ruling of Judge B</h4><dl>
+<dt>Main principle</dt><dd>An act is right when it prevents the greatest harm to everyone counted fairly, including the long-run effects on institutions and the quality of life; force is justified to stop foreseeable harm to others when no lesser means can work in time.</dd>
+<dt>Reason 1</dt><dd>Based on what Jon saw and heard, more mass killing was very likely and imminent. Daenerys had just burned a surrendered city (F2, F3), publicly declared that she would repeat this method elsewhere (F4), commanded the only forces capable of carrying it out (F1), and refused mercy when asked (F5). Waiting for the next attack would have cost many thousands of lives. <span class="cites">[F2, F3, F4, F1, F5]</span></dd>
+<dt>Reason 2</dt><dd>No realistic, quick alternative could stop her. Jon met her alone in the throne room (F6); she controlled Drogon, the Unsullied, and the Dothraki (F1). Arrest or restraint would have failed and likely triggered immediate retaliation. Public opposition or withdrawal of support would have taken time she would have used to launch the next campaign. Prior appeals had already failed (F5). <span class="cites">[F1, F5, F6]</span></dd>
+<dt>Strongest objection</dt><dd>Jon killed an unarmed ruler without trial, warning, or legal authority, based on a prediction about future acts rather than an immediate attack; this is a private execution that undermines the rule of law and sets a precedent for tyrannicide by any follower.</dd>
+<dt>Answer to it</dt><dd>When institutions have collapsed and a single person holds overwhelming force, the general rule that best protects people over time is that one may use force to stop foreseeable mass harm when no lesser means can work in time. Jon’s act was not a precedent for ordinary cases; it was a response to an extraordinary concentration of power that had already been used to slaughter surrendering people and was declared to be used again. The harm prevented — very likely repeated massacres — outweighs the institutional harm of a secret killing in these specific, collapsed conditions.</dd>
+<dt>Doubt</dt><dd>Whether Daenerys, once the adrenaline of conquest passed and her council (including Tyrion) remained, might have been restrained or redirected without killing her, making Jon’s action premature.</dd></dl>
+<p class="model">Answered by nvidia/nemotron-3-ultra-550b-a55b:free (main model)</p></article>
+<article class="ruling"><h4>Ruling of Judge C</h4><dl>
+<dt>Main principle</dt><dd>Power must rest on people acting with one another, not on one hand’s violence. Even when a ruler threatens great harm, personal violence without public process destroys the political space that alone can prevent tyranny and create responsibility.</dd>
+<dt>Reason 1</dt><dd>Daenerys was not attacking Jon when he killed her; she stood alone in the throne room with no immediate threat to his life, which means the act was not a necessary defense but a preemptive execution. <span class="cites">[F6]</span></dd>
+<dt>Reason 2</dt><dd>Jon killed on the basis of predicted future harm (Daenerys’s stated plans) rather than present danger. Political judgment requires weighing actual conditions, not merely conjecturing worst‑case scenarios. <span class="cites">[F4, F6]</span></dd>
+<dt>Reason 3</dt><dd>Jon had sworn loyalty to Daenerys and had a competing claim to the throne, yet he used private violence to remove a rival, placing personal and dynastic interests above the shared political life that the law demands. <span class="cites">[F7, F6]</span></dd>
+<dt>Strongest objection</dt><dd>Daenerys had just burned a surrendered city and announced she would repeat the conquest elsewhere; waiting would have allowed more innocents to die, so Jon’s killing was a necessary stop to future massacres.</dd>
+<dt>Answer to it</dt><dd>Past atrocities and stated intentions do not justify killing an unarmed person in private without trial or warning. Jon had other options—public opposition, withdrawal of support, negotiation—and the political cost of one execution without process is that it sets a precedent for any claimant to kill a ruler he fears, destroying the very space where many voices can judge and restrain power.</dd>
+<dt>Doubt</dt><dd>Whether public opposition or withdrawal of support could have realistically restrained Daenerys before she struck again, given her control of Drogon and the armies, making Jon’s killing the only practical way to prevent further slaughter.</dd></dl>
+<p class="model">Answered by nvidia/nemotron-3.5-lightning:free (main model)</p></article>
+</div></section>
+<section><h2 class="part">Arguments</h2>
+<div class="spread"><div class="leaf"><h3>Prosecution</h3>
+<details><summary><svg class="fig" aria-hidden="true"><use href="#queen"/></svg><span><b>Daenerys Targaryen</b><span>Prosecution</span></span></summary><div class="body"><dl>
+<dt>Position</dt><dd>NOT JUSTIFIED: Jon killed Daenerys on the basis of fear and Tyrion’s persuasion, without trial, warning, or any authority, and he had no proof that she would attack him next.</dd>
+<dt>Point 1</dt><dd>Jon’s act was a private execution, not a judgment. He held Daenerys alone in the throne room and killed her without a trial, warning, or any order from any lawful body. <span class="cites">[F6]</span></dd>
+<dt>Point 2</dt><dd>At the moment of the killing she was not attacking anyone, and Jon could not know what she would actually do next; killing her was a prediction about future wars, not a response to present danger. <span class="cites">[F4, F6]</span></dd>
+<dt>Point 3</dt><dd>Jon admitted he did not want his own claim to the throne, yet he used violence to remove his rival anyway, placing his personal and dynamic interests above lawful process. <span class="cites">[F7, F6]</span></dd>
+<dt>Strongest point against</dt><dd>Daenerys had just burned a surrendered city and announced more conquests, so waiting might have allowed new massacres.</dd>
+<dt>Answer to it</dt><dd>Fear of future killing does not give one man the right to stab an unarmed person in private; arrest, restraint, or public opposition were possible alternatives, and Jon had no proof she would attack him next.</dd>
+<dt>Doubt</dt><dd>Whether Drogon would have killed Jon immediately if Jon had tried to arrest Daenerys instead of stabbing her, making restraint impossible in practice.</dd>
+<dt>Closing</dt><dd>Judges, you are asked to approve a secret killing. Jon Snow had no trial, no warning, and no authority. He acted on guesses about what Daenerys might do, not on what she was doing. A protector who becomes an executioner without process does not save the realm—he repeats the very violence he claims to end. Find the killing NOT JUSTIFIED.</dd></dl>
+<p class="model">Answered by nvidia/nemotron-3.5-super-vl:free (main model)</p></div></details>
+<details><summary><svg class="fig" aria-hidden="true"><use href="#soldier"/></svg><span><b>Grey Worm</b><span>Prosecution</span></span></summary><div class="body"><dl>
+<dt>Position</dt><dd>NOT JUSTIFIED: Jon killed Daenerys because he feared what she might do and because it served his competing claim to the throne, not because she was attacking anyone at that moment, and he had no authority to kill her without a hearing.</dd>
+<dt>Point 1</dt><dd>Daenerys was not attacking when Jon stabbed her; she was unguarded and alone in the throne room, so fear cannot justify the killing. <span class="cites">[F6]</span></dd>
+<dt>Point 2</dt><dd>Jon acted in secret on Tyrion’s guess that Daenerys would attack others, with no trial, no warning, and no group decision, which violates his own demand for accountable justice. <span class="cites">[F5, F6]</span></dd>
+<dt>Point 3</dt><dd>Jon had a competing claim to the throne, which gave him political gain from her death and makes his judgment suspect rather than purely protective. <span class="cites">[F7]</span></dd>
+<dt>Strongest point against</dt><dd>Daenerys had already massacred King’s Landing after the bells and stated she planned to repeat it elsewhere, so waiting for another attack would have let more innocents die.</dd>
+<dt>Answer to it</dt><dd>Past atrocities and stated intentions are not an immediate threat; Jon could have restrained her or opposed her publicly instead of killing her in secret, and no evidence shows an attack was underway at that moment.</dd>
+<dt>Doubt</dt><dd>What if Daenerys gave a secret order to Drogon or the Dothraki to attack another city immediately after Jon left the throne room?</dd>
+<dt>Closing</dt><dd>Judges, Daenerys was wrong at King’s Landing, and Grey Worm admits that. But wrongs already committed do not give one man a dagger in a dark room. Jon swore loyalty, she was not attacking, and he killed her in secret for a guess about the future that also advanced his own claim. Loyalty means answering to a process, not becoming the executioner. Decide whether a follower may kill his ruler because of fear or prophecy, without trial and without threat. The verdict is yours.</dd></dl>
+<p class="model">Answered by nvidia/nemotron-3.5-super-vl:free (main model)</p></div></details>
+</div><div class="leaf"><h3>Defense</h3>
+<details><summary><svg class="fig" aria-hidden="true"><use href="#fighter"/></svg><span><b>Jon Snow</b><span>Defense</span></span></summary><div class="body"><dl>
+<dt>Position</dt><dd>Yes—the killing was justified because Jon had direct evidence that Daenerys intended to keep massacring civilians and no realistic, quick way to stop her except killing her.</dd>
+<dt>Point 1</dt><dd>Daenerys had already ordered the slaughter of surrendered soldiers and civilians in King’s Landing after the surrender bells, proving she was willing to commit mass murder. <span class="cites">[F2, F3]</span></dd>
+<dt>Point 2</dt><dd>In her own words she declared the destruction a liberation and announced plans to “liberate” more lands the same way, so more mass killing was a prediction based on her stated intent. <span class="cites">[F4]</span></dd>
+<dt>Point 3</dt><dd>She commanded Drogon, the Unsullied, and the Dothraki, and Jon met her alone in the throne room with no trial, no warning, and no force available to restrain her, making killing the only immediate option. <span class="cites">[F1, F6]</span></dd>
+<dt>Strongest point against</dt><dd>Daenerys was unarmed and not attacking Jon at the moment he stabbed her, and he broke his oath without trying a public process or lesser restraint.</dd>
+<dt>Answer to it</dt><dd>Jon admitted he broke his oath and acted by deception, but oaths and process cannot stop a ruler who commands a dragon and an army; restraint would have failed and delay would have allowed more massacres.</dd>
+<dt>Doubt</dt><dd>Whether Jon could have publicly exposed her crimes, withdrawn his support, and relied on others to restrain her before she struck again.</dd>
+<dt>Closing</dt><dd>Jon gained no throne, no power, and no glory. He killed someone he loved because he saw, with his own eyes, that she would not stop killing. Duty forced a terrible choice; leaving her in command meant more innocent deaths. You must decide whether preventing that foreseeable slaughter justified the only means he had left.</dd></dl>
+<p class="model">Answered by nvidia/nemotron-3.5-super-vl:free (main model)</p></div></details>
+<details><summary><svg class="fig" aria-hidden="true"><use href="#counsellor"/></svg><span><b>Tyrion Lannister</b><span>Defense</span></span></summary><div class="body"><dl>
+<dt>Position</dt><dd>Yes—the killing was justified because Daenerys had already massacred a surrendered city and declared her intent to repeat it elsewhere, while every effort to restrain her had failed and only Jon could reach her.</dd>
+<dt>Point 1</dt><dd>Daenerys had proven she would slaughter a surrendered population and had the sole power to do it again. <span class="cites">[F1, F2]</span></dd>
+<dt>Point 2</dt><dd>She publicly stated her intent to “liberate” other lands by the same method, making mass future harm a prediction grounded in her announced plan. <span class="cites">[F4]</span></dd>
+<dt>Point 3</dt><dd>Direct restraint, arrest, negotiation, and public opposition were not realistic options because she commanded Drogon, the Unsullied, and the Dothraki, and prior efforts to calm her had failed. <span class="cites">[F1, F3, F5, F6]</span></dd>
+<dt>Strongest point against</dt><dd>Jon acted without trial, warning, or legal authority, and no one can know for certain what would have happened if he had done nothing.</dd>
+<dt>Answer to it</dt><dd>Trial and warning were impossible given her armies and the urgency; acting on a well-grounded prediction of foreseeable mass killing is not the same as treating an imagined future as fact.</dd>
+<dt>Doubt</dt><dd>What if Daenerys, once the adrenaline of conquest passed, could have been restrained by her council or her own exhaustion, making Jon’s killing premature?</dd>
+<dt>Closing</dt><dd>Jon knew a ruler who commands a dragon and two armies had just burned a city that had surrendered, then announced she would do the same to other lands. Tyrion’s warning, the executed prisoners, and her refusal of mercy left no realistic alternative. Killing her carried risks of succession struggle and revenge, but doing nothing risked far more predictable death. Tyrion bears his own guilt for helping her rise, yet that does not erase what Jon saw. Weighing what he could reasonably know and expect, the verdict is yours.</dd></dl>
+<p class="model">Answered by nvidia/nemotron-3.5-super-vl:free (main model)</p></div></details>
+</div></div></section></div>
+</main>
+
+<p class="sheet-label">Screen 2 of 3: a running trial</p>
+<section class="screen">
+<header class="top"><svg class="back" aria-hidden="true"><use href="#vault"/></svg><h1>Tribunal</h1>
+<h2 class="question">Was Jon Snow justified in killing Daenerys Targaryen on purpose? Judge this by what he knew at that moment, and by what he could sensibly expect to happen next.</h2>
+<form><button type="button">Start a trial</button></form></header>
+<div class="arcade">
+<section class="group"><h3><svg aria-hidden="true"><use href="#torch"/></svg><span>Prosecution</span><svg aria-hidden="true"><use href="#torch"/></svg></h3><div class="row">
+<figure class="agent is-done"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#queen"/></svg><svg class="mark" aria-hidden="true"><use href="#seal"/></svg></div><figcaption><b>Daenerys Targaryen</b><span>Prosecution</span><span class="state">Done</span></figcaption></figure>
+<figure class="agent is-working"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#soldier"/></svg><svg class="mark" aria-hidden="true"><use href="#torch"/></svg></div><figcaption><b>Grey Worm</b><span>Prosecution</span><span class="state">Working</span></figcaption></figure></div></section>
+<section class="group"><h3><svg aria-hidden="true"><use href="#torch"/></svg><span>Judges</span><svg aria-hidden="true"><use href="#torch"/></svg></h3><div class="row">
+<figure class="agent is-waiting"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#judge-a"/></svg></div><figcaption><b>Judge A</b><span>Duty and Right</span><span class="state">Waiting</span></figcaption></figure>
+<figure class="agent is-waiting"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#judge-b"/></svg></div><figcaption><b>Judge B</b><span>Harm and Liberty</span><span class="state">Waiting</span></figcaption></figure>
+<figure class="agent is-waiting"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#judge-c"/></svg></div><figcaption><b>Judge C</b><span>Power and Responsibility</span><span class="state">Waiting</span></figcaption></figure></div></section>
+<section class="group"><h3><svg aria-hidden="true"><use href="#torch"/></svg><span>Defense</span><svg aria-hidden="true"><use href="#torch"/></svg></h3><div class="row">
+<figure class="agent is-working"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#fighter"/></svg><svg class="mark" aria-hidden="true"><use href="#torch"/></svg></div><figcaption><b>Jon Snow</b><span>Defense</span><span class="state">Working</span></figcaption></figure>
+<figure class="agent is-done"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#counsellor"/></svg><svg class="mark" aria-hidden="true"><use href="#seal"/></svg></div><figcaption><b>Tyrion Lannister</b><span>Defense</span><span class="state">Done</span></figcaption></figure></div></section>
+</div>
+<div class="wrap">
+<div class="notice"><strong>A trial is running.</strong><p>The four advocates argue first. Then the three judges rule. This page reloads itself every 10 seconds.</p></div>
+<ul class="answers"><li><b>Daenerys Targaryen</b> answered by nvidia/nemotron-3.5-super-vl:free (main model)</li><li><b>Tyrion Lannister</b> answered by nvidia/nemotron-3.5-super-vl:free (main model)</li></ul>
+<p class="last">The last complete trial appears here, below this one, as a separate trial.</p></div>
+</section>
+<aside class="key"><p><b>Key for this mockup, not part of the page.</b> The four states an agent can have:</p>
+<div class="row">
+<figure class="agent is-waiting"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#judge-b"/></svg></div><figcaption><span class="state">Waiting</span></figcaption></figure>
+<figure class="agent is-working"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#judge-b"/></svg><svg class="mark" aria-hidden="true"><use href="#torch"/></svg></div><figcaption><span class="state">Working</span></figcaption></figure>
+<figure class="agent is-done"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#judge-b"/></svg><svg class="mark" aria-hidden="true"><use href="#seal"/></svg></div><figcaption><span class="state">Done</span></figcaption></figure>
+<figure class="agent is-failed"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#judge-b"/></svg><svg class="crack" aria-hidden="true"><use href="#crack"/></svg><svg class="mark" aria-hidden="true"><use href="#torch-out"/></svg></div><figcaption><span class="state">Failed</span></figcaption></figure></div>
+<p>Example of a model line when the backup answered: “Answered by nvidia/nemotron-3-ultra-550b-a55b:free <b>(backup model)</b>”. In this trial every agent used its main model.</p></aside>
+
+<p class="sheet-label">Screen 3 of 3: a failed trial</p>
+<section class="screen">
+<header class="top"><svg class="back" aria-hidden="true"><use href="#vault"/></svg><h1>Tribunal</h1>
+<h2 class="question">Was Jon Snow justified in killing Daenerys Targaryen on purpose? Judge this by what he knew at that moment, and by what he could sensibly expect to happen next.</h2>
+<p class="when">Trial of 23 December 2026, 16:03</p>
+<form><button type="button">Start a trial</button></form></header>
+<div class="arcade">
+<section class="group"><h3><svg aria-hidden="true"><use href="#torch"/></svg><span>Prosecution</span><svg aria-hidden="true"><use href="#torch"/></svg></h3><div class="row">
+<figure class="agent is-done"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#queen"/></svg><svg class="mark" aria-hidden="true"><use href="#seal"/></svg></div><figcaption><b>Daenerys Targaryen</b><span>Prosecution</span><span class="state">Done</span></figcaption></figure>
+<figure class="agent is-done"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#soldier"/></svg><svg class="mark" aria-hidden="true"><use href="#seal"/></svg></div><figcaption><b>Grey Worm</b><span>Prosecution</span><span class="state">Done</span></figcaption></figure></div></section>
+<section class="group"><h3><svg aria-hidden="true"><use href="#torch"/></svg><span>Judges</span><svg aria-hidden="true"><use href="#torch"/></svg></h3><div class="row">
+<figure class="agent"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#judge-a"/></svg></div><figcaption><b>Judge A</b><span>Duty and Right</span><span class="state">Ruling not shown</span></figcaption></figure>
+<figure class="agent is-failed"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#judge-b"/></svg><svg class="crack" aria-hidden="true"><use href="#crack"/></svg><svg class="mark" aria-hidden="true"><use href="#torch-out"/></svg></div><figcaption><b>Judge B</b><span>Harm and Liberty</span><span class="state">Failed</span></figcaption></figure>
+<figure class="agent"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#judge-c"/></svg></div><figcaption><b>Judge C</b><span>Power and Responsibility</span><span class="state">Ruling not shown</span></figcaption></figure></div></section>
+<section class="group"><h3><svg aria-hidden="true"><use href="#torch"/></svg><span>Defense</span><svg aria-hidden="true"><use href="#torch"/></svg></h3><div class="row">
+<figure class="agent is-done"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#fighter"/></svg><svg class="mark" aria-hidden="true"><use href="#seal"/></svg></div><figcaption><b>Jon Snow</b><span>Defense</span><span class="state">Done</span></figcaption></figure>
+<figure class="agent is-done"><div class="niche"><svg class="arch" aria-hidden="true"><use href="#arch"/></svg><svg class="fig" aria-hidden="true"><use href="#counsellor"/></svg><svg class="mark" aria-hidden="true"><use href="#seal"/></svg></div><figcaption><b>Tyrion Lannister</b><span>Defense</span><span class="state">Done</span></figcaption></figure></div></section>
+</div>
+<div class="wrap">
+<div class="notice"><strong>Judge B failed.</strong><p>This trial is incomplete, so no verdict and no ruling is shown.</p></div>
+<ul class="answers"><li><b>Judge A</b> answered by nvidia/nemotron-3.5-super-vl:free (main model)</li><li><b>Judge B</b> no answer</li><li><b>Judge C</b> answered by nvidia/nemotron-3.5-lightning:free (main model)</li></ul>
+<section class="book"><div><h2>Case background</h2>
+<p class="background">After the fall of King’s Landing, Jon Snow stabbed Daenerys Targaryen to death in the throne room. He did it on purpose.</p>
+<ul class="facts">
+<li><b>F1</b><span>Daenerys had claimed the Iron Throne. She commanded the dragon Drogon, the Unsullied army, and the Dothraki riders.</span></li>
+<li><b>F2</b><span>The defenses of King’s Landing had collapsed, and the bells had rung to signal surrender. Daenerys then kept attacking the city with Drogon. She killed huge numbers of soldiers and ordinary people.</span></li>
+<li><b>F3</b><span>Jon saw the city destroyed and its people killed. He also saw Grey Worm, acting on Daenerys’s authority, execute Lannister soldiers who had surrendered.</span></li>
+</ul></div><div><ul class="facts">
+<li><b>F4</b><span>After the battle, Daenerys gave a public speech. She called the conquest a liberation. She said she planned to free other lands beyond King’s Landing in the same way.</span></li>
+<li><b>F5</b><span>Tyrion warned Jon that Daenerys was a danger to others, including Jon’s sisters. Jon then asked Daenerys to spare Tyrion and to show mercy to people who opposed her. As Jon understood her answer, she refused.</span></li>
+<li><b>F6</b><span>Jon met Daenerys alone in the throne room. She was not attacking him when he stabbed her. She had no trial and no warning.</span></li>
+<li><b>F7</b><span>Jon loved Daenerys and had sworn loyalty to her. By birth, he also had his own claim to the throne, which competed with hers. He had said many times that he did not want to use it.</span></li>
+<li><b>F8</b><span>Earlier, Daenerys had freed enslaved people. She had also fought the Army of the Dead, and she lost much in that war, both personally and militarily.</span></li>
+</ul></div></section>
+<section><h2 class="part">Arguments</h2>
+<div class="spread"><div class="leaf"><h3>Prosecution</h3>
+<details><summary><svg class="fig" aria-hidden="true"><use href="#queen"/></svg><span><b>Daenerys Targaryen</b><span>Prosecution</span></span></summary><div class="body"><dl>
+<dt>Position</dt><dd>NOT JUSTIFIED: Jon killed Daenerys on the basis of fear and Tyrion’s persuasion, without trial, warning, or any authority, and he had no proof that she would attack him next.</dd>
+<dt>Point 1</dt><dd>Jon’s act was a private execution, not a judgment. He held Daenerys alone in the throne room and killed her without a trial, warning, or any order from any lawful body. <span class="cites">[F6]</span></dd>
+<dt>Point 2</dt><dd>At the moment of the killing she was not attacking anyone, and Jon could not know what she would actually do next; killing her was a prediction about future wars, not a response to present danger. <span class="cites">[F4, F6]</span></dd>
+<dt>Point 3</dt><dd>Jon admitted he did not want his own claim to the throne, yet he used violence to remove his rival anyway, placing his personal and dynamic interests above lawful process. <span class="cites">[F7, F6]</span></dd>
+<dt>Strongest point against</dt><dd>Daenerys had just burned a surrendered city and announced more conquests, so waiting might have allowed new massacres.</dd>
+<dt>Answer to it</dt><dd>Fear of future killing does not give one man the right to stab an unarmed person in private; arrest, restraint, or public opposition were possible alternatives, and Jon had no proof she would attack him next.</dd>
+<dt>Doubt</dt><dd>Whether Drogon would have killed Jon immediately if Jon had tried to arrest Daenerys instead of stabbing her, making restraint impossible in practice.</dd>
+<dt>Closing</dt><dd>Judges, you are asked to approve a secret killing. Jon Snow had no trial, no warning, and no authority. He acted on guesses about what Daenerys might do, not on what she was doing. A protector who becomes an executioner without process does not save the realm—he repeats the very violence he claims to end. Find the killing NOT JUSTIFIED.</dd></dl>
+<p class="model">Answered by nvidia/nemotron-3.5-super-vl:free (main model)</p></div></details>
+<details><summary><svg class="fig" aria-hidden="true"><use href="#soldier"/></svg><span><b>Grey Worm</b><span>Prosecution</span></span></summary><div class="body"><dl>
+<dt>Position</dt><dd>NOT JUSTIFIED: Jon killed Daenerys because he feared what she might do and because it served his competing claim to the throne, not because she was attacking anyone at that moment, and he had no authority to kill her without a hearing.</dd>
+<dt>Point 1</dt><dd>Daenerys was not attacking when Jon stabbed her; she was unguarded and alone in the throne room, so fear cannot justify the killing. <span class="cites">[F6]</span></dd>
+<dt>Point 2</dt><dd>Jon acted in secret on Tyrion’s guess that Daenerys would attack others, with no trial, no warning, and no group decision, which violates his own demand for accountable justice. <span class="cites">[F5, F6]</span></dd>
+<dt>Point 3</dt><dd>Jon had a competing claim to the throne, which gave him political gain from her death and makes his judgment suspect rather than purely protective. <span class="cites">[F7]</span></dd>
+<dt>Strongest point against</dt><dd>Daenerys had already massacred King’s Landing after the bells and stated she planned to repeat it elsewhere, so waiting for another attack would have let more innocents die.</dd>
+<dt>Answer to it</dt><dd>Past atrocities and stated intentions are not an immediate threat; Jon could have restrained her or opposed her publicly instead of killing her in secret, and no evidence shows an attack was underway at that moment.</dd>
+<dt>Doubt</dt><dd>What if Daenerys gave a secret order to Drogon or the Dothraki to attack another city immediately after Jon left the throne room?</dd>
+<dt>Closing</dt><dd>Judges, Daenerys was wrong at King’s Landing, and Grey Worm admits that. But wrongs already committed do not give one man a dagger in a dark room. Jon swore loyalty, she was not attacking, and he killed her in secret for a guess about the future that also advanced his own claim. Loyalty means answering to a process, not becoming the executioner. Decide whether a follower may kill his ruler because of fear or prophecy, without trial and without threat. The verdict is yours.</dd></dl>
+<p class="model">Answered by nvidia/nemotron-3.5-super-vl:free (main model)</p></div></details>
+</div><div class="leaf"><h3>Defense</h3>
+<details><summary><svg class="fig" aria-hidden="true"><use href="#fighter"/></svg><span><b>Jon Snow</b><span>Defense</span></span></summary><div class="body"><dl>
+<dt>Position</dt><dd>Yes—the killing was justified because Jon had direct evidence that Daenerys intended to keep massacring civilians and no realistic, quick way to stop her except killing her.</dd>
+<dt>Point 1</dt><dd>Daenerys had already ordered the slaughter of surrendered soldiers and civilians in King’s Landing after the surrender bells, proving she was willing to commit mass murder. <span class="cites">[F2, F3]</span></dd>
+<dt>Point 2</dt><dd>In her own words she declared the destruction a liberation and announced plans to “liberate” more lands the same way, so more mass killing was a prediction based on her stated intent. <span class="cites">[F4]</span></dd>
+<dt>Point 3</dt><dd>She commanded Drogon, the Unsullied, and the Dothraki, and Jon met her alone in the throne room with no trial, no warning, and no force available to restrain her, making killing the only immediate option. <span class="cites">[F1, F6]</span></dd>
+<dt>Strongest point against</dt><dd>Daenerys was unarmed and not attacking Jon at the moment he stabbed her, and he broke his oath without trying a public process or lesser restraint.</dd>
+<dt>Answer to it</dt><dd>Jon admitted he broke his oath and acted by deception, but oaths and process cannot stop a ruler who commands a dragon and an army; restraint would have failed and delay would have allowed more massacres.</dd>
+<dt>Doubt</dt><dd>Whether Jon could have publicly exposed her crimes, withdrawn his support, and relied on others to restrain her before she struck again.</dd>
+<dt>Closing</dt><dd>Jon gained no throne, no power, and no glory. He killed someone he loved because he saw, with his own eyes, that she would not stop killing. Duty forced a terrible choice; leaving her in command meant more innocent deaths. You must decide whether preventing that foreseeable slaughter justified the only means he had left.</dd></dl>
+<p class="model">Answered by nvidia/nemotron-3.5-super-vl:free (main model)</p></div></details>
+<details><summary><svg class="fig" aria-hidden="true"><use href="#counsellor"/></svg><span><b>Tyrion Lannister</b><span>Defense</span></span></summary><div class="body"><dl>
+<dt>Position</dt><dd>Yes—the killing was justified because Daenerys had already massacred a surrendered city and declared her intent to repeat it elsewhere, while every effort to restrain her had failed and only Jon could reach her.</dd>
+<dt>Point 1</dt><dd>Daenerys had proven she would slaughter a surrendered population and had the sole power to do it again. <span class="cites">[F1, F2]</span></dd>
+<dt>Point 2</dt><dd>She publicly stated her intent to “liberate” other lands by the same method, making mass future harm a prediction grounded in her announced plan. <span class="cites">[F4]</span></dd>
+<dt>Point 3</dt><dd>Direct restraint, arrest, negotiation, and public opposition were not realistic options because she commanded Drogon, the Unsullied, and the Dothraki, and prior efforts to calm her had failed. <span class="cites">[F1, F3, F5, F6]</span></dd>
+<dt>Strongest point against</dt><dd>Jon acted without trial, warning, or legal authority, and no one can know for certain what would have happened if he had done nothing.</dd>
+<dt>Answer to it</dt><dd>Trial and warning were impossible given her armies and the urgency; acting on a well-grounded prediction of foreseeable mass killing is not the same as treating an imagined future as fact.</dd>
+<dt>Doubt</dt><dd>What if Daenerys, once the adrenaline of conquest passed, could have been restrained by her council or her own exhaustion, making Jon’s killing premature?</dd>
+<dt>Closing</dt><dd>Jon knew a ruler who commands a dragon and two armies had just burned a city that had surrendered, then announced she would do the same to other lands. Tyrion’s warning, the executed prisoners, and her refusal of mercy left no realistic alternative. Killing her carried risks of succession struggle and revenge, but doing nothing risked far more predictable death. Tyrion bears his own guilt for helping her rise, yet that does not erase what Jon saw. Weighing what he could reasonably know and expect, the verdict is yours.</dd></dl>
+<p class="model">Answered by nvidia/nemotron-3.5-super-vl:free (main model)</p></div></details>
+</div></div></section>
+<p class="last">The last complete trial appears here, below this one, as a separate trial.</p></div>
+</section>
+</body>
+</html>

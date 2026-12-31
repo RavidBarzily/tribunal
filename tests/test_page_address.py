@@ -5,15 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from page_helpers import (
-    BAD_ADDRESS,
-    DAILY_LIMIT,
-    OTHER_VISITOR,
-    PROXY,
-    VISITOR,
-    PageBench,
-    make_bench,
-)
+from page_helpers import OTHER_VISITOR, PROXY, VISITOR, PageBench, make_bench
+from page_messages import BAD_ADDRESS, DAILY_LIMIT
 
 HEADER = "CF-Connecting-IP"
 FORWARDED = "X-Forwarded-For"

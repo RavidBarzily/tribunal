@@ -6,12 +6,20 @@ import sys
 import time
 from functools import partial
 from http import HTTPStatus
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from typing import Any
 from urllib.parse import parse_qs
 
+from tribunal.html_handler import HtmlHandler
 from tribunal.neon_database import NeonDatabase
-from tribunal.project_run import RUNS_DIR, MissingKey, make_client, run_project_case
+from tribunal.project_run import (
+    CASE_PATH,
+    PROMPTS_DIR,
+    RUNS_DIR,
+    MissingKey,
+    make_client,
+    run_project_case,
+)
 from tribunal.web_page import TribunalPage
 
 LOCAL_PORT = "8000"
@@ -19,7 +27,7 @@ LOCAL_PORT = "8000"
 logger = logging.getLogger(__name__)
 
 
-class PageHandler(BaseHTTPRequestHandler):
+class PageHandler(HtmlHandler):
     """Answers one request. The server holds the page."""
 
     def do_GET(self) -> None:
@@ -29,14 +37,7 @@ class PageHandler(BaseHTTPRequestHandler):
             return
 
         refusal = parse_qs(query).get("refused", [""])[0]
-        # A model can return a character that UTF-8 cannot hold. It is kept as code.
-        content = self.server.page.show(refusal).encode("utf-8", "backslashreplace")
-        self.send_response(HTTPStatus.OK)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(content)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(content)
+        self.send_html(self.server.page.show(refusal))
 
     def do_POST(self) -> None:
         if self.path != "/":
@@ -44,14 +45,7 @@ class PageHandler(BaseHTTPRequestHandler):
             return
 
         refusal = self.server.page.press(self.headers, self.client_address[0])
-        # A redirect lets the visitor reload the page without a second press.
-        self.send_response(HTTPStatus.SEE_OTHER)
-        self.send_header("Location", f"/?refused={refusal}" if refusal else "/")
-        self.send_header("Content-Length", "0")
-        self.end_headers()
-
-    def log_message(self, format: str, *args: Any) -> None:
-        """Log nothing, because every line would hold the visitor's address."""
+        self.send_redirect(f"/?refused={refusal}" if refusal else "/")
 
 
 class PageServer(ThreadingHTTPServer):
@@ -81,6 +75,8 @@ def main() -> int:
             client.read_free_requests,
             NeonDatabase(),
             time.time,
+            CASE_PATH,
+            PROMPTS_DIR,
         )
         host, port = find_server_address()
         server = PageServer((host, port), page)

@@ -8,16 +8,9 @@ import pytest
 
 from answers import AGENTS
 from page_fakes import STORED_ID
-from page_helpers import (
-    BUSY,
-    LAST_COMPLETE,
-    OTHER_VISITOR,
-    RUNNING,
-    TRIAL_FAILED,
-    VISITOR,
-    PageBench,
-    make_bench,
-)
+from page_helpers import OTHER_VISITOR, VISITOR, PageBench, fresh_mark, make_bench
+from page_messages import BUSY, RUNNING, TRIAL_FAILED
+from page_screens import last_date, trial_date
 
 FORM_TAG = '<form method="post" action="/">'
 TRIAL_ENDS = [
@@ -118,7 +111,10 @@ def test_new_trial_after_any_end(tmp_path: Path, trial_end: str) -> None:
     newest = bench.database.trials[-1]
     assert newest.run_id != STORED_ID
     assert newest.status == "COMPLETE"
-    assert LAST_COMPLETE + newest.run_id in page
+    assert last_date(bench.html_pages[-1]) == trial_date(newest.run_id)
+    # Both trials can start in the same minute, so the answers are compared too.
+    for agent in AGENTS:
+        assert (fresh_mark(agent) in page) == (fresh_mark(agent) in newest.protocol)
 
 
 def test_unexpected_error_is_shown(tmp_path: Path) -> None:

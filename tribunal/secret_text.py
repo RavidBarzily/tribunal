@@ -2,6 +2,8 @@
 
 import os
 
+from tribunal.one_line import one_line
+
 KEY_NAME = "OPENROUTER_API_KEY"
 DATABASE_NAME = "DATABASE_URL"
 
@@ -17,4 +19,4 @@ def clean_text(text: str) -> str:
         secret = read_secret(name)
         if secret != "":
             text = text.replace(secret, "[secret removed]")
-    return " ".join(text.split())
+    return one_line(text)

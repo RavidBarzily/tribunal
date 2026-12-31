@@ -1,6 +1,7 @@
 """Defines a stored trial, its database, and how to read trials from runs/."""
 
 import logging
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -39,8 +40,8 @@ def read_trial(run_dir: Path, status: str) -> StoredTrial:
     return StoredTrial(run_dir.name, status, protocol, budget)
 
 
-def newest_complete_run(runs_dir: Path) -> StoredTrial | None:
-    """Return the newest COMPLETE run in the folder, or None if there is none."""
+def complete_runs(runs_dir: Path) -> Iterator[StoredTrial]:
+    """Give the COMPLETE runs in the folder, from new to old."""
     # A run ID starts with its date and time, so the names sort by age.
     for run_dir in sorted(runs_dir.glob("*/"), reverse=True):
         try:
@@ -53,5 +54,4 @@ def newest_complete_run(runs_dir: Path) -> StoredTrial | None:
         # Only the top counts, because model text further down can say anything.
         top = f"# Protocol of run {trial.run_id}\n\nStatus: {COMPLETE}\n"
         if trial.protocol.startswith(top):
-            return trial
-    return None
+            yield trial

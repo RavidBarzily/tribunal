@@ -70,8 +70,8 @@ A change reaches main only through a pull request with a green "tests" check.
 Run both commands before you report work as done, and show the results:
 
 ```powershell
-.venv\Scripts\python -m ruff format --check tribunal tests
-.venv\Scripts\python -m pytest --cov=tribunal --cov-report=term-missing --cov-fail-under=85
+.\.venv\Scripts\python.exe -m ruff format --check tribunal tests
+.\.venv\Scripts\python.exe -m pytest --cov=tribunal --cov-report=term-missing --cov-fail-under=85
 ```
 
 - Coverage floor: 85%. If coverage is below it, stop and tell me.

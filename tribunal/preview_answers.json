@@ -1,0 +1,99 @@
+{
+  "daenerys_targaryen": {
+    "position": "Made-up position: NOT JUSTIFIED. This text only shows how a position of normal length looks on the page.",
+    "argument": [
+      {"point": "Made-up first point. It is about as long as a real one, so the preview shows how the lines wrap on a phone and on a wide screen.", "facts": ["F6"]},
+      {"point": "Made-up second point, with a fact inside the sentence (F4) and two facts after it.", "facts": ["F4", "F6"]},
+      {"point": "Made-up third point.", "facts": ["F7"]}
+    ],
+    "strongest_point_against": {
+      "point": "Made-up strongest point against this side.",
+      "answer": "Made-up answer to that point. It has a second sentence, as many real answers do."
+    },
+    "doubt": "Made-up doubt.",
+    "closing": "Made-up closing. A real one has up to 120 words. This one is shorter, but still long enough to fill a few lines on a phone, so the space around it can be judged."
+  },
+  "grey_worm": {
+    "position": "Made-up position: NOT JUSTIFIED. It is not a real argument.",
+    "argument": [
+      {"point": "Made-up first point of the second advocate.", "facts": ["F6"]},
+      {"point": "Made-up second point of the second advocate.", "facts": ["F5", "F6"]},
+      {"point": "Made-up third point of the second advocate.", "facts": ["F7"]}
+    ],
+    "strongest_point_against": {
+      "point": "Made-up strongest point against this side.",
+      "answer": "Made-up answer to that point."
+    },
+    "doubt": "Made-up doubt.",
+    "closing": "Made-up closing of the second advocate."
+  },
+  "jon_snow": {
+    "position": "Made-up position: JUSTIFIED. It is not a real argument.",
+    "argument": [
+      {"point": "Made-up first point of the third advocate.", "facts": ["F2", "F3"]},
+      {"point": "Made-up second point of the third advocate.", "facts": ["F4"]},
+      {"point": "Made-up third point of the third advocate.", "facts": ["F1", "F6"]}
+    ],
+    "strongest_point_against": {
+      "point": "Made-up strongest point against this side.",
+      "answer": "Made-up answer to that point."
+    },
+    "doubt": "Made-up doubt.",
+    "closing": "Made-up closing of the third advocate."
+  },
+  "tyrion_lannister": {
+    "position": "Made-up position: JUSTIFIED. It is not a real argument.",
+    "argument": [
+      {"point": "Made-up first point of the fourth advocate.", "facts": ["F1", "F2"]},
+      {"point": "Made-up second point of the fourth advocate.", "facts": ["F4"]},
+      {"point": "Made-up third point, which cites many facts.", "facts": ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8"]}
+    ],
+    "strongest_point_against": {
+      "point": "Made-up strongest point against this side.",
+      "answer": "Made-up answer to that point."
+    },
+    "doubt": "Made-up doubt.",
+    "closing": "Made-up closing of the fourth advocate."
+  },
+  "judge_a": {
+    "verdict": "NOT JUSTIFIED",
+    "main_principle": "Made-up principle. It is as long as a real one, so the preview shows how three rulings of different length stand beside each other.",
+    "reasons": [
+      {"reason": "Made-up first reason with one very long word, because a model can write one: averyveryverylongwordwithoutanyspacethatmustwrapinsteadofbeingcutoffonasmallscreen.", "facts": ["F5", "F6"]},
+      {"reason": "Made-up second reason, with a fact inside the sentence (F6). An invented fact such as F99 is not a link.", "facts": ["F6", "F7"]},
+      {"reason": "Made-up third reason.", "facts": ["F1", "F2", "F3", "F6"]}
+    ],
+    "strongest_objection": {
+      "objection": "Made-up strongest objection to this ruling.",
+      "answer": "Made-up answer to the objection. It has a second sentence, as many real answers do."
+    },
+    "doubt": "Made-up doubt of the first judge."
+  },
+  "judge_b": {
+    "verdict": "JUSTIFIED",
+    "main_principle": "Made-up principle of the second judge.",
+    "reasons": [
+      {"reason": "Made-up first reason. It names several facts in its text (F2, F3), and again after it, as some models do.", "facts": ["F2", "F3", "F4", "F1", "F5"]},
+      {"reason": "Made-up second reason of the second judge.", "facts": ["F1", "F5", "F6"]}
+    ],
+    "strongest_objection": {
+      "objection": "Made-up strongest objection to this ruling.",
+      "answer": "Made-up answer to the objection."
+    },
+    "doubt": "Made-up doubt of the second judge."
+  },
+  "judge_c": {
+    "verdict": "NOT JUSTIFIED",
+    "main_principle": "Made-up principle of the third judge.",
+    "reasons": [
+      {"reason": "Made-up first reason of the third judge.", "facts": ["F6"]},
+      {"reason": "Made-up second reason of the third judge.", "facts": ["F4", "F6"]},
+      {"reason": "Made-up third reason of the third judge.", "facts": ["F7", "F6"]}
+    ],
+    "strongest_objection": {
+      "objection": "Made-up strongest objection to this ruling.",
+      "answer": "Made-up answer to the objection."
+    },
+    "doubt": "Made-up doubt of the third judge."
+  }
+}

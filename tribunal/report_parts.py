@@ -1,10 +1,11 @@
 """Holds the result of a run, and the text blocks shared by screen and protocol."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from tribunal.agent_run import AgentRun
 from tribunal.charge_sheet import ChargeSheet
+from tribunal.one_line import one_line
 
 
 @dataclass
@@ -21,6 +22,15 @@ class CaseRun:
     @property
     def status(self) -> str:
         return "COMPLETE" if has_all_answers(self.agent_runs) else "INCOMPLETE"
+
+
+@dataclass(frozen=True)
+class AnswerField:
+    """One labelled text of an answer, with the facts it cites."""
+
+    label: str
+    text: str
+    facts: list[str] = field(default_factory=list)
 
 
 def has_all_answers(agent_runs: list[AgentRun]) -> bool:
@@ -69,40 +79,56 @@ def answer_blocks(agent_runs: list[AgentRun]) -> list[str]:
         lines.extend([f"### {agent_run.agent.title}", ""])
         if agent_run.answer is None:
             lines.append("No valid answer.")
-        elif agent_run.agent.is_judge:
-            lines.extend(ruling_lines(agent_run.answer))
         else:
-            lines.extend(argument_lines(agent_run.answer))
+            lines.extend(field_line(item) for item in answer_fields(agent_run))
         lines.append("")
     return lines
 
 
-def ruling_lines(answer: dict[str, Any]) -> list[str]:
+def field_line(item: AnswerField) -> str:
+    cites = f" [{', '.join(item.facts)}]" if item.facts else ""
+    return f"- {item.label}: {item.text}{cites}"
+
+
+def answer_fields(agent_run: AgentRun) -> list[AnswerField]:
+    """Return the texts of a valid answer, in the order in which they are shown."""
+    if agent_run.agent.is_judge:
+        return ruling_fields(agent_run.answer)
+    return argument_fields(agent_run.answer)
+
+
+def ruling_fields(answer: dict[str, Any]) -> list[AnswerField]:
     objection = answer["strongest_objection"]
     return [
-        f"- Verdict: {answer['verdict']}",
-        f"- Main principle: {answer['main_principle']}",
-        *cited_lines("Reason", answer["reasons"], "reason"),
-        f"- Strongest objection: {objection['objection']}",
-        f"- Answer to it: {objection['answer']}",
-        f"- Doubt: {answer['doubt']}",
+        text_field("Verdict", answer["verdict"]),
+        text_field("Main principle", answer["main_principle"]),
+        *cited_fields("Reason", answer["reasons"], "reason"),
+        text_field("Strongest objection", objection["objection"]),
+        text_field("Answer to it", objection["answer"]),
+        text_field("Doubt", answer["doubt"]),
     ]
 
 
-def argument_lines(answer: dict[str, Any]) -> list[str]:
+def argument_fields(answer: dict[str, Any]) -> list[AnswerField]:
     point_against = answer["strongest_point_against"]
     return [
-        f"- Position: {answer['position']}",
-        *cited_lines("Point", answer["argument"], "point"),
-        f"- Strongest point against: {point_against['point']}",
-        f"- Answer to it: {point_against['answer']}",
-        f"- Doubt: {answer['doubt']}",
-        f"- Closing: {answer['closing']}",
+        text_field("Position", answer["position"]),
+        *cited_fields("Point", answer["argument"], "point"),
+        text_field("Strongest point against", point_against["point"]),
+        text_field("Answer to it", point_against["answer"]),
+        text_field("Doubt", answer["doubt"]),
+        text_field("Closing", answer["closing"]),
     ]
 
 
-def cited_lines(label: str, items: list[dict[str, Any]], text_name: str) -> list[str]:
+def text_field(label: str, text: str) -> AnswerField:
+    return AnswerField(label, one_line(text))
+
+
+def cited_fields(
+    label: str, items: list[dict[str, Any]], text_name: str
+) -> list[AnswerField]:
     return [
-        f"- {label} {num}: {item[text_name]} [{', '.join(item['facts'])}]"
+        AnswerField(f"{label} {num}", one_line(item[text_name]), item["facts"])
         for num, item in enumerate(items, start=1)
     ]

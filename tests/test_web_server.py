@@ -10,14 +10,9 @@ from typing import Any
 import pytest
 
 from page_fakes import STORED_ID
-from page_helpers import (
-    DAILY_LIMIT,
-    LAST_COMPLETE,
-    PROXY,
-    QUOTA_USED,
-    VISITOR,
-    PageBench,
-)
+from page_helpers import PROXY, VISITOR, PageBench
+from page_messages import DAILY_LIMIT, QUOTA_USED
+from page_screens import trial_date
 from page_text import visible_text
 
 VISITOR_HEADER = f"cf-connecting-ip: {VISITOR}"
@@ -82,7 +77,7 @@ def test_get_starts_nothing(tmp_path: Path, path: str) -> None:
     bench.finish()
 
     assert bench.num_started == 0
-    assert LAST_COMPLETE + STORED_ID in open_page(bench, "/")
+    assert trial_date(STORED_ID) in open_page(bench, "/")
 
 
 def test_press_redirects(tmp_path: Path) -> None:

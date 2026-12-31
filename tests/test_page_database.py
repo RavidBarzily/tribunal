@@ -17,15 +17,16 @@ from page_fakes import (
     make_trial,
     write_trial,
 )
-from page_helpers import (
-    LAST_COMPLETE,
-    NOT_SAVED,
-    READ_FAILED,
-    PageBench,
-    make_bench,
-)
+from page_helpers import PageBench, make_bench
+from page_messages import JUDGE_FAILED, NOT_SAVED, READ_FAILED
+from page_screens import last_date, trial_date
 
 INCOMPLETE_SCRIPTS: Scripts = {"judge_b": [BROKEN_JSON] * 3}
+
+
+def assert_last_trial(bench: PageBench, run_id: str) -> None:
+    """Check which COMPLETE trial the newest page shows."""
+    assert last_date(bench.html_pages[-1]) == trial_date(run_id)
 
 
 def only_run_dir(bench: PageBench) -> Path:
@@ -62,7 +63,7 @@ def test_failed_save_is_shown(tmp_path: Path, trial_end: str) -> None:
     page = bench.run_one()
 
     assert NOT_SAVED in page
-    assert LAST_COMPLETE + only_run_dir(bench).name in page
+    assert_last_trial(bench, only_run_dir(bench).name)
 
 
 def test_failed_save_of_incomplete_trial(tmp_path: Path) -> None:
@@ -71,8 +72,8 @@ def test_failed_save_of_incomplete_trial(tmp_path: Path) -> None:
     page = bench.run_one()
 
     assert NOT_SAVED in page
-    assert "INCOMPLETE" in page
-    assert LAST_COMPLETE + STORED_ID in page
+    assert JUDGE_FAILED in page
+    assert_last_trial(bench, STORED_ID)
 
 
 def test_failed_read_is_shown(tmp_path: Path) -> None:
@@ -85,7 +86,7 @@ def test_failed_read_is_shown(tmp_path: Path) -> None:
     page = bench.open()
 
     assert READ_FAILED in page
-    assert LAST_COMPLETE + LATER_ID in page
+    assert_last_trial(bench, LATER_ID)
     bench.run_one()
 
 
@@ -97,8 +98,9 @@ def test_restart_shows_newest_in_database(tmp_path: Path) -> None:
     bench.database.trials = [newest_complete, *bench.database.trials, newer_incomplete]
     write_trial(bench.runs_dir, make_trial(tmp_path, "20260104-120000-dddddd"))
     bench.restart()
+    bench.open()
 
-    assert LAST_COMPLETE + LATER_ID in bench.open()
+    assert_last_trial(bench, LATER_ID)
 
 
 @pytest.mark.parametrize("has_read_error", [False, True])
@@ -112,5 +114,6 @@ def test_runs_folder_is_fallback(tmp_path: Path, has_read_error: bool) -> None:
     if has_read_error:
         bench.database.read_error = database_error("no connection")
     bench.restart()
+    bench.open()
 
-    assert LAST_COMPLETE + LATER_ID in bench.open()
+    assert_last_trial(bench, LATER_ID)
