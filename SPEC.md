@@ -366,12 +366,16 @@ The page changes no rule of a run in sections 2 to 5.
    page says that it failed.
 6. Below it, or alone, comes the last COMPLETE trial with its date and time. It
    is marked as a separate trial, because its verdicts do not belong to the
-   failed one. It is shown in the order of section 3.
+   failed one. It is shown in the order of section 3. Below another trial, it
+   has the heading "Last complete trial" and says "This is a separate trial from
+   the failed one above." or "from the running one above."
 7. The last COMPLETE trial is the latest one this server completed. If there
    is none, it is the newest one in the database, and otherwise the newest one
    in runs/ in the repository. If model text makes it uncertain who wrote what
    in a stored trial (section 7), the page says that this trial cannot be shown
-   reliably, and uses the next source. It never guesses an author.
+   reliably, and uses the next source, or the next older trial in runs/. It
+   never guesses an author. The text is "The newest stored trial cannot be shown
+   reliably, so another one is shown."
 8. The database keeps protocol.md, budget.json, the run ID and the status of
    every finished trial, also an INCOMPLETE one, because Render deletes files
    at a restart. A run from the command line is not saved there.
@@ -406,14 +410,19 @@ The page changes no rule of a run in sections 2 to 5.
     the judges stay waiting until the trial ends.
 16. After an INCOMPLETE trial, the failed agent says "Failed". An agent whose
     valid answer is hidden says "Ruling not shown" or "Argument not shown". A
-    judge that never ran says "Not called".
+    judge that never ran says "Not called". The page says "This trial is
+    incomplete, so no verdict and no ruling is shown.", or after a failed
+    advocate "so no verdict, no ruling and no argument is shown."
 17. The date and time are written as "Trial of 2 January 2027, 16:03 UTC". A
     trial whose run ID has no Z says "time zone not recorded" in place of UTC,
-    because nothing in it tells which clock it used.
+    because nothing in it tells which clock it used. Example: "Trial of 23
+    December 2026, 16:03, time zone not recorded".
 18. python -m tribunal.preview serves a preview with made-up answers at
     /finished, /running and /failed, on this computer only. It uses the same
-    page code, and each screen says that its answers are made up. The running
-    screen stays on its own address when it reloads. The button starts nothing.
+    page code, and each screen says that its answers are made up: "This is a
+    preview. Its answers are made up." The running screen stays on its own
+    address when it reloads. The button starts nothing. A press leads back to the
+    same screen.
 
 Known limits
 - While a trial runs, each reload closes what the reader opened and can move the
