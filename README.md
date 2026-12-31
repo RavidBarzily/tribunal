@@ -8,6 +8,8 @@ separately, each from a different principle.
 so. Here you compare how different viewpoints reason about the same act. The
 app never combines the verdicts.
 
+**Public page:** <https://tribunal-ctxc.onrender.com/>
+
 ## How to run
 
 You need Python 3.13 from [python.org](https://www.python.org/downloads/).
@@ -61,7 +63,8 @@ DATABASE_URL=
 ### On Render
 
 1. Create a free [Neon](https://neon.com) project in Frankfurt and copy its
-   connection string. The app creates its own table.
+   connection string. Use its copy button, because the password on screen is
+   masked. The app creates its own table.
 2. In [Render](https://render.com), choose New, then Blueprint, and connect
    this repository. Render reads [render.yaml](render.yaml).
 3. Enter `OPENROUTER_API_KEY` and `DATABASE_URL` when Render asks for them.
@@ -70,7 +73,8 @@ DATABASE_URL=
    - After two trials from your address, a press with a forged address starts
      no trial. Wait until no trial runs, then send:
      `curl.exe -i -X POST -H "CF-Connecting-IP: 203.0.113.7" https://YOUR-PAGE/`
-     The answer `location: /?refused=limit` is right. The answer
+     The right answer is HTTP 403 with `error code: 1000`. Cloudflare rejects
+     the request before it reaches the app, so no trial starts. The answer
      `location: /` means that a trial started, so the check failed.
    - After a restart, the page still shows the last complete trial.
 

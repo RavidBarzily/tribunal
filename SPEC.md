@@ -245,10 +245,14 @@ Page
 - The leftmost X-Forwarded-For value is written by the visitor. Never use it.
 - Render's documentation does not name a header for the visitor's address.
   That CF-Connecting-IP is safe comes from other sources, so W15 checks it.
+- Cloudflare rejects a request that carries CF-Connecting-IP (403, error code
+  1000). Checked by hand on 31 December 2026.
 - A web server can log every visitor's address by default. Turn this off.
 - Python's asyncio cannot start under the tests' network block on Windows.
 - The quota can run out during a trial. The failed calls are shown and
   recorded like any other.
+- In both first live trials, some first answers failed the format check and
+  passed on retry, so a trial often needs more than 7 requests.
 
 ## 8. Turns
 
