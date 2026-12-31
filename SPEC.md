@@ -344,6 +344,17 @@ Page
 After each turn, update this file with what the run taught, and say why in
 the commit message.
 
+What the turn 3 run taught (31 December 2026):
+
+- The trial that the previous version saved in the database still shows under
+  the stricter reading.
+- A live trial after the deployment ended COMPLETE, and the progress of the
+  agents showed while it ran.
+- A request with a forged CF-Connecting-IP got 403, error code 1000, from
+  Cloudflare.
+
+Nothing in the run differed from the spec, so no rule changes.
+
 ## 9. The public page
 
 The page changes no rule of a run in sections 2 to 5.
