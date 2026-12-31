@@ -1,0 +1,81 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: tests
+    # ubuntu-latest is 26.04, which has no build of Python 3.13.7.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The fixed files check needs the parent commit too.
+          fetch-depth: 2
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          # Keep equal to PYTHON_VERSION in render.yaml.
+          python-version: "3.13.7"
+
+      - name: Install
+        run: python -m pip install -r requirements.txt
+
+      - name: Format
+        run: |
+          python -m ruff format --check tribunal tests || {
+            echo "::error::Format check failed. Run: python -m ruff format tribunal tests"
+            exit 1
+          }
+
+      - name: Tests and coverage
+        run: |
+          python -m pytest --cov=tribunal --cov-report=term-missing --cov-fail-under=85 || {
+            echo "::error::A test failed, or coverage is below 85%. See the log above."
+            exit 1
+          }
+
+      - name: Secrets
+        run: |
+          env_files=$(git ls-files -- ':(glob)**/.env')
+          if [ -n "$env_files" ]; then
+            echo "$env_files"
+            echo "::error::A .env file is tracked by git. Remove it and replace its keys."
+            exit 1
+          fi
+
+          key_pattern='sk-or-v1-[0-9a-f]{16,}'
+          url_pattern='postgres(ql)?(\+[a-z0-9]+)?://[^:/@[:space:]]*:[^@[:space:]]+@'
+          status=0
+          # -l prints file names only, so the log never shows a secret.
+          leaks=$(git grep -liE -e "$key_pattern" -e "$url_pattern" -- . ':(exclude)tests') || status=$?
+          # git grep returns 1 for no match, and more for a real error.
+          if [ "$status" -gt 1 ]; then
+            echo "::error::The secrets search could not run."
+            exit 1
+          fi
+          if [ -n "$leaks" ]; then
+            echo "$leaks"
+            echo "::error::These files contain an API key or a database password. Remove it and replace it."
+            exit 1
+          fi
+
+      - name: Fixed files
+        if: github.event_name == 'pull_request'
+        run: |
+          # A pull request is checked out as a merge commit, so HEAD^1 is main.
+          case_files=$(git diff --cached --no-renames --name-only HEAD^1 -- case)
+          # The filter "a" leaves out added files, which are allowed in runs/.
+          run_files=$(git diff --cached --no-renames --name-only --diff-filter=a HEAD^1 -- runs)
+          if [ -n "$case_files$run_files" ]; then
+            printf '%s\n' "$case_files" "$run_files"
+            echo "::error::These files are fixed. Do not change case/ or existing files in runs/."
+            exit 1
+          fi
