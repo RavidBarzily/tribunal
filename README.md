@@ -34,6 +34,15 @@ Then start a run, or run the tests. The tests need no key and no network.
 .venv\Scripts\python -m pytest
 ```
 
+Before a pull request, run the two checks:
+
+```powershell
+.venv\Scripts\python -m ruff format --check tribunal tests
+.venv\Scripts\python -m pytest --cov=tribunal --cov-report=term-missing --cov-fail-under=85
+```
+
+CI runs its checks on every pull request and blocks the merge when one fails.
+
 **Free limit:** OpenRouter allows 50 free calls a day for an account that has
 bought fewer than 10 credits. A run makes 7 to 21 calls.
 

@@ -73,9 +73,7 @@ def advocate_answer(agent: str = "jon_snow") -> dict[str, Any]:
     }
 
 
-def judge_answer(
-    agent: str = "judge_a", verdict: str = "JUSTIFIED"
-) -> dict[str, Any]:
+def judge_answer(agent: str = "judge_a", verdict: str = "JUSTIFIED") -> dict[str, Any]:
     word = mark(agent)
     return {
         "verdict": verdict,

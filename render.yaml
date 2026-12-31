@@ -7,6 +7,7 @@ services:
     region: frankfurt
     buildCommand: pip install -r requirements.txt
     startCommand: python -m tribunal.web_server
+    autoDeployTrigger: checksPass
     envVars:
       # Render needs the full version number here.
       - key: PYTHON_VERSION
