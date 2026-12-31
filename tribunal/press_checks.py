@@ -92,3 +92,6 @@ def find_address(headers: Message, connection_address: str) -> str | None:
         # Not logged with its value, because no address may appear in the logs.
         logger.warning("A press had an invalid visitor address")
         return None
+
+
+MAX_DAILY_TRIALS = 3
