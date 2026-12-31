@@ -13,3 +13,12 @@
 - When SPEC.md gets a new rule, search all the tests for checks that forbid
   what it allows. Why: an older test still banned both verdicts in the retry
   note after I allowed them.
+- When a rule depends on something only the host provides, also say what
+  happens in a local run. Why: my first plan blocked every local trial, because
+  CF-Connecting-IP exists only behind Render.
+- When a step says to write no code yet, write none anywhere, also not a
+  temporary stub in another folder. Why: the agent built a throwaway page in a
+  temporary folder to check its tests, before I had approved any page code.
+- When a plan uses an outside service, ask where it is hosted and what its
+  real address looks like. Why: my plan left out the Frankfurt region and the
+  ending of a Neon address.

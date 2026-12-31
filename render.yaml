@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: tribunal
+    runtime: python
+    plan: free
+    # The Neon database is in Frankfurt too. Render cannot change this later.
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m tribunal.web_server
+    envVars:
+      # Render needs the full version number here.
+      - key: PYTHON_VERSION
+        value: "3.13.7"
+      # Secrets are entered by hand in Render, never in this file.
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
