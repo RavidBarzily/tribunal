@@ -1,4 +1,4 @@
-# Tribunal - Specification (version 2)
+# Tribunal - Specification (version 3)
 
 Read FRAMING.md for the purpose and scope. This file says how the Tribunal
 must behave. It leaves the internal design of the code to the agent.
@@ -30,6 +30,10 @@ runs/<run_id>/
 - protocol.md: the status, the case background, the three verdicts side by
   side, the three full rulings, the four full arguments, and for each agent
   its model, prompt version, number of attempts and any failure reason.
+  Every text in it that comes from a model or a provider (answers, model names,
+  failure reasons) is on one line: each line break of any kind becomes a space.
+  Nothing else in the text changes, and the judges still receive the original
+  arguments. Section 7 says why.
 - budget.json: for each call the agent, model, input tokens, output tokens,
   cost and duration, and the totals. A free call has cost 0. A value the
   provider did not return is null, never 0, because it may be an error. A
@@ -41,8 +45,10 @@ runs/<run_id>/
 The answer format of each agent is defined in its prompt file.
 
 A run starts with: python -m tribunal
-The run_id is the start date and time plus a short random part, so two runs
-never share a folder.
+The run_id is the start date and time in UTC, marked with Z, plus a short random
+part, so two runs never share a folder: 20270102-160310Z-5e2817. A run from
+before turn 3 has no Z, because it used the clock of its own computer. It keeps
+its name. The folder name and protocol.md hold the run ID.
 
 A run also starts from the button on the public page (section 9). There it is
 called a trial. It is the same run, with the same rules and output files.
@@ -77,8 +83,10 @@ called a trial. It is the same run, with the same rules and output files.
 What the user sees, in this order: the case background, the three verdicts
 side by side, each judge's reasons, then the four full arguments. The
 background is the "What happened" text and the agreed facts, copied word for
-word and never summarized by a model. The reasons come right after the
-verdicts, because the first question a reader has is why.
+word and never summarized by a model. It comes first because of definition of
+done 1 in FRAMING.md: the case facts are shown before any verdict. The reasons
+come right after the verdicts, because the first question a reader has is why.
+The page follows this order for every trial it shows (section 9, rule 13).
 
 The facts carry their numbers on the screen and in the protocol, so the
 reader can check what each point and reason cites.
@@ -143,8 +151,8 @@ Run
 Page
 - W1. One press of the button starts one trial, with no sign-in and no code.
   Opening or reloading the page never starts one.
-- W2. The page always shows a COMPLETE trial with its run ID, also while a
-  trial runs, after a failed trial and after a refused press.
+- W2. The page always shows a COMPLETE trial with its date and time, also while
+  a trial runs, after a failed trial and after a refused press.
 - W3. After an INCOMPLETE trial, the page shows what section 3 allows for it,
   and nothing that is marked as not shown.
 - W4. While a trial runs, a second press starts no trial and says why. Of two
@@ -172,13 +180,51 @@ Page
   read or a save fails, the page says so, and W2 still holds.
 - W15. On the deployed service, after two trials, a press with a forged
   CF-Connecting-IP starts no trial. This one is checked by hand.
-- W16. While a trial runs, an open page says so and reloads itself every 10
-  seconds.
+- W16. A page opened or reloaded while a trial runs says so and reloads itself
+  every 10 seconds.
 - W17. After a restart, the page shows the newest COMPLETE trial in the
-  database, and the newest one in runs/ only when the database has none or
-  cannot be read.
+  database. It shows the newest one in runs/ only when the database has none,
+  cannot be read, or has a newest one that W32 rejects.
 - W18. No key and no database address appears on the page, also not inside an
   error message.
+- W19. The page shows the question, each judge with its principle and "based on
+  Kant", "based on Mill" or "based on Arendt", and each advocate with
+  Prosecution or Defense.
+- W20. In every trial on the page, the background and all facts come before the
+  first verdict. The three verdicts are side by side.
+- W21. The main principle and the reasons are visible without a click. The
+  objection, answer and doubt of each judge, and each argument, are closed
+  until clicked.
+- W22. Every cited fact is a link to that fact in the same trial, also when two
+  trials are on the page. The jump links lead to each ruling, the arguments and
+  the facts. An invented ID in a sentence, such as F99, is not a link.
+- W23. No heading sign, table bar or list dash of protocol.md appears on the
+  page.
+- W24. While a trial runs, each of the 7 agents shows exactly one state, and it
+  is the right one: before its first call, during a retry, after a valid answer
+  and after its last failed attempt.
+- W25. While a trial runs, no argument, ruling or verdict of that trial is
+  anywhere in the HTML, also not in a closed part.
+- W26. Each finished trial shows its date and time, and no run ID is in the
+  HTML. A run ID with Z gives "UTC". One without Z gives "time zone not
+  recorded".
+- W27. A new run ID holds the start time in UTC and a Z, also on a computer in
+  another time zone. protocol.md still names the run ID.
+- W28. The HTML has no script and loads nothing from another address. Every
+  picture is inline SVG.
+- W29. On a screen 360px wide, nothing scrolls sideways and no text is cut off,
+  also with a very long word from a model. This one is checked by hand.
+- W30. Model text that imitates a heading, a label or a table of protocol.md
+  appears only as text of the agent that wrote it. This holds for a new trial
+  from this server, from the database and from runs/.
+- W31. A COMPLETE trial from before turn 3, such as 20261223-160310-5e2817, is
+  shown in the new design with all 7 answers under the right names.
+- W32. An old trial with an extra, missing or misplaced heading or label is not
+  shown, except for the extra "Reason" that section 7 describes. The page says
+  so and uses the next source, and W2 still holds.
+- W33. The preview shows the finished, the running and the failed screen without
+  a key, a network or a database, and makes no model call. A press there starts
+  no trial.
 
 ## 5. Architectural guidance
 
@@ -208,6 +254,13 @@ Page
   configuration file is a free OpenRouter model.
 - The database is a free Neon Postgres, reached with pg8000. This driver is
   pure Python, so the network block in the tests also covers it.
+- The page has no JavaScript and needs no new dependency. Its pictures are
+  inline SVG, and it loads nothing from another address.
+- The page takes its labels from the project files, so changing the case still
+  changes only case/ and prompts/. The question comes from the charge sheet, an
+  advocate's side from the header of its prompt file, and a judge's principle
+  and "based on" name from the first lines of its prompt file. No prompt
+  changes for this.
 
 ## 6. Validation approach
 
@@ -229,6 +282,12 @@ Page
 - They use a fake model client, quota reader, clock and database. The fakes
   must also return: 0, 6 and 7 requests left, an unreadable number, a timeout,
   00:00 UTC passing, a database that is empty, and a failed read and save.
+- The fake model client can hold a call, so a test can see each state of an
+  agent while the trial runs.
+- Page tests also use a trial in the format from before turn 3, and model text
+  that imitates the headings, labels and table of protocol.md.
+- I check W29 by hand in the preview, with a headless browser 360px wide. The
+  made-up answers of the preview include one very long word for this.
 - After each deployment, I check by hand that one live trial ends COMPLETE,
   and W15. Tests cannot check these, because they need the real network.
 
@@ -253,6 +312,24 @@ Page
   recorded like any other.
 - In both first live trials, some first answers failed the format check and
   passed on retry, so a trial often needs more than 7 requests.
+- A stored trial is only protocol.md and budget.json, so the page reads the
+  answers back from protocol.md. A third file is not an option, because
+  FRAMING.md says that a run saves two.
+- Model text can imitate the headings of protocol.md, for example with a line
+  break and then "### Judge B". In a new trial this is harmless: every outside
+  text is on one line, so only the app can start a line.
+- The text of an old trial can hold line breaks. The page accepts an old trial
+  only if every heading and label appears exactly as often as protocol.md
+  writes it, and in that order. A line that is neither belongs to the text above
+  it. The real headings are always there, so an imitated one is a duplicate and
+  is noticed.
+- One imitation in an old trial cannot be noticed: a judge's text that adds one
+  more "Reason", because the number of reasons is not fixed. It still appears
+  under the judge that wrote it.
+- There are more kinds of line break than \n. Python can split a text on them,
+  or turn them into \n when it reads a file. Replace every kind when writing.
+- Two trials on one page both have an F1. Without separate link targets, a
+  citation leads to the wrong trial.
 
 ## 8. Turns
 
@@ -260,7 +337,9 @@ Page
   different main model for each judge, two output files.
 - Turn 2: a public page that runs a live trial, and a database that keeps the
   trials. Reason: the course requires a hosted, working app.
-- Turn 3: a courtroom-style design. It is not part of turn 2.
+- Turn 3: the page gets the chosen courtroom design and shows live progress, and
+  a local preview shows its screens. Reason: raw protocol text is hard to
+  compare, and a visitor who waits for seven agents should see what happens.
 
 After each turn, update this file with what the run taught, and say why in
 the commit message.
@@ -277,19 +356,22 @@ The page changes no rule of a run in sections 2 to 5.
    missing, as in a local run. The quota is read only here, not on every visit.
 3. If all checks pass, the trial starts and is counted at once. The page
    answers without waiting for the trial to end.
-4. While a trial runs, an open page says so and reloads itself every 10
-   seconds. This also keeps Render awake.
+4. A page opened or reloaded while a trial runs says so, shows the progress of
+   each agent (rule 15) and reloads itself every 10 seconds. This also keeps
+   Render awake.
 5. Everyone sees the same trials. If the latest trial is INCOMPLETE, its
    section 3 screen comes first, until the next trial starts or the server
    restarts. If it stopped before any model call, the page names what is
    missing. If it stopped with an unexpected error before it had a result, the
    page says that it failed.
-6. Below it, or alone, comes the last COMPLETE trial with its run ID. It is
-   marked as a separate trial, because its verdicts do not belong to the
+6. Below it, or alone, comes the last COMPLETE trial with its date and time. It
+   is marked as a separate trial, because its verdicts do not belong to the
    failed one. It is shown in the order of section 3.
 7. The last COMPLETE trial is the latest one this server completed. If there
    is none, it is the newest one in the database, and otherwise the newest one
-   in runs/ in the repository.
+   in runs/ in the repository. If model text makes it uncertain who wrote what
+   in a stored trial (section 7), the page says that this trial cannot be shown
+   reliably, and uses the next source. It never guesses an author.
 8. The database keeps protocol.md, budget.json, the run ID and the status of
    every finished trial, also an INCOMPLETE one, because Render deletes files
    at a restart. A run from the command line is not saved there.
@@ -298,9 +380,44 @@ The page changes no rule of a run in sections 2 to 5.
    can still run.
 10. The address and its count are kept only in memory. They are deleted at the
     first press after 00:00 UTC.
-11. Text from a model is shown as text, never as HTML.
+11. Text from a model is shown as text, never as HTML. Markdown signs that a
+    model wrote stay visible as characters. The markup of protocol.md itself
+    never appears on the page.
+12. The page follows docs/design/chosen-design.html. The grey labels, the key
+    and the placeholder sentences in that file are notes of the mockup, not part
+    of the page. Messages that the mockup does not show (a refused press, the
+    database, a missing part, an unexpected error) keep their text and use the
+    same style.
+13. A COMPLETE trial is shown in this order: the question, the date and time,
+    the agents with their labels, the background and facts, the three verdicts
+    side by side, the jump links, the three rulings, the arguments. The main
+    principle and the reasons are open. The objection, its answer and the doubt
+    are closed until clicked, and so is each argument.
+14. Every cited fact is a link to that fact in the same trial, also a fact ID
+    inside a model's sentence. An ID that does not exist stays plain text.
+15. While a trial runs, each of the 7 agents has one state:
+    - waiting: its first call has not started
+    - working: from its first call to the end of its last, also during a retry
+    - done: its answer is valid
+    - failed: it has no attempts left, or had an unexpected error
+
+    An agent that is done also shows the model that answered. No argument,
+    ruling or verdict text appears before the trial ends. If an advocate fails,
+    the judges stay waiting until the trial ends.
+16. After an INCOMPLETE trial, the failed agent says "Failed". An agent whose
+    valid answer is hidden says "Ruling not shown" or "Argument not shown". A
+    judge that never ran says "Not called".
+17. The date and time are written as "Trial of 2 January 2027, 16:03 UTC". A
+    trial whose run ID has no Z says "time zone not recorded" in place of UTC,
+    because nothing in it tells which clock it used.
+18. python -m tribunal.preview serves a preview with made-up answers at
+    /finished, /running and /failed, on this computer only. It uses the same
+    page code, and each screen says that its answers are made up. The running
+    screen stays on its own address when it reloads. The button starts nothing.
 
 Known limits
+- While a trial runs, each reload closes what the reader opened and can move the
+  page to the top. A page opened before the trial started does not reload.
 - A VPN, or a new address from the provider, gives a visitor more trials.
 - People on a shared network can share one address, and so its 2 trials.
 - If CF-Connecting-IP is missing on Render, all visitors share the proxy's
