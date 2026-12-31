@@ -56,7 +56,8 @@ each give a separate verdict. Read FRAMING.md for the purpose and scope.
 
 ### Project
 - Case content (charge sheet, profiles) lives in files, not in code.
-- Ask before adding a dependency. python-dotenv is approved.
+- Ask before adding a dependency. python-dotenv and pg8000 are
+  approved.
 
 ## Validation
 - Check the format of every model answer in code before showing it. An

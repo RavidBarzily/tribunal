@@ -19,6 +19,10 @@ class ModelUnavailable(Exception):
     """The call timed out, or the provider returned an error."""
 
 
+class QuotaUnreadable(Exception):
+    """The number of free requests left cannot be read."""
+
+
 class ModelClient(Protocol):
     def complete(
         self, model: str, system_prompt: str, user_message: str

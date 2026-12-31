@@ -35,6 +35,48 @@ Then start a run, or run the tests. The tests need no key and no network.
 **Free limit:** OpenRouter allows 50 free calls a day for an account that has
 bought fewer than 10 credits. A run makes 7 to 21 calls.
 
+## The public page
+
+The page has one button that starts a live trial. It always shows the last
+complete trial. Each address can start 2 trials a day.
+
+### On your computer
+
+```powershell
+.venv\Scripts\python -m tribunal.web_server
+```
+
+Then open <http://127.0.0.1:8000>. Only your computer can reach it. A trial
+started here uses your free calls and writes its files to `runs/`.
+
+The page also works without a database. It then says that the database cannot
+be read, and shows the newest complete trial in `runs/`. To use one, add its
+address to `.env`. Do not use the address of the deployed page, because your
+local trials would appear there.
+
+```text
+DATABASE_URL=
+```
+
+### On Render
+
+1. Create a free [Neon](https://neon.com) project in Frankfurt and copy its
+   connection string. The app creates its own table.
+2. In [Render](https://render.com), choose New, then Blueprint, and connect
+   this repository. Render reads [render.yaml](render.yaml).
+3. Enter `OPENROUTER_API_KEY` and `DATABASE_URL` when Render asks for them.
+4. After each deployment, check by hand:
+   - One live trial ends COMPLETE.
+   - After two trials from your address, a press with a forged address starts
+     no trial. Wait until no trial runs, then send:
+     `curl.exe -i -X POST -H "CF-Connecting-IP: 203.0.113.7" https://YOUR-PAGE/`
+     The answer `location: /?refused=limit` is right. The answer
+     `location: /` means that a trial started, so the check failed.
+   - After a restart, the page still shows the last complete trial.
+
+A restart, also a new deployment, stops a trial that is running and resets the
+daily counts.
+
 ## Sample result
 
 From the COMPLETE run
@@ -65,6 +107,7 @@ the reason.
 | Real runs, with protocol and budget | [runs/](runs/) |
 | Case and prompts | [case/](case/), [prompts/](prompts/) |
 | Model of each agent | [config.json](config.json) |
+| Setup of the deployed page | [render.yaml](render.yaml) |
 
 ## Known limits
 
@@ -76,7 +119,8 @@ the reason.
   fail within seconds.
 - A judge on its backup model can share a model with another judge. The
   screen shows when a backup answered.
-- The real client, the argument order and unexpected errors have no locked
-  tests.
+- The real model calls, the real database, the argument order and unexpected
+  errors in a run have no locked tests.
+- The page has its own limits, listed at the end of [SPEC.md](SPEC.md).
 - Free models can be slow, limited or withdrawn. A call may take up to 300
   seconds.

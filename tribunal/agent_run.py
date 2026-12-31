@@ -1,7 +1,6 @@
 """Runs one agent: its model calls, retries, backup model and failures."""
 
 import logging
-import os
 import time
 from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
@@ -9,12 +8,12 @@ from typing import Any
 
 from tribunal import model_client
 from tribunal.model_client import ModelClient, ModelReply, ModelUnavailable
+from tribunal.secret_text import clean_text
 from tribunal.setup import Agent
 from tribunal.validation import InvalidAnswer, check_advocate, check_judge
 
 MAX_ATTEMPTS = 3
 RETRY_NOTE = "\n\nYour previous answer broke a format rule: {rule}"
-KEY_NAME = "OPENROUTER_API_KEY"
 
 logger = logging.getLogger(__name__)
 
@@ -111,7 +110,7 @@ def call_model(
 
 
 def record_failure(agent_run: AgentRun, reason: str) -> None:
-    """Save and log why an attempt failed, without the key."""
+    """Save and log why an attempt failed, without any secret."""
     clean_reason = clean_text(reason)
     agent_run.failures.append(clean_reason)
     logger.warning(
@@ -120,11 +119,3 @@ def record_failure(agent_run: AgentRun, reason: str) -> None:
         len(agent_run.calls),
         clean_reason,
     )
-
-
-def clean_text(text: str) -> str:
-    """Remove the key, which a provider can repeat in an error, and line breaks."""
-    key = os.environ.get(KEY_NAME, "").strip()
-    if key != "":
-        text = text.replace(key, "[key removed]")
-    return " ".join(text.split())
