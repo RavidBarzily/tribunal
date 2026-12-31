@@ -35,11 +35,16 @@ def run_case(
     case_path: Path = CASE_PATH,
     prompts_dir: Path = PROMPTS_DIR,
     models: ModelNames | None = None,
+    progress: Any = None,
 ) -> RunResult:
     config_path = tmp_path / "config.json"
     config = {"agents": shared_models() if models is None else models}
     config_path.write_text(json.dumps(config), encoding="utf-8")
-    return run_tribunal(case_path, prompts_dir, config_path, tmp_path / "runs", client)
+    # Only the page passes a progress argument. The command line runs without one.
+    extra = () if progress is None else (progress,)
+    return run_tribunal(
+        case_path, prompts_dir, config_path, tmp_path / "runs", client, *extra
+    )
 
 
 def run_with_verdicts(
@@ -132,11 +137,20 @@ def read_arguments(text: str) -> list[tuple[str, dict[str, Any]]]:
     return arguments
 
 
-def case_background() -> str:
+def case_text(label: str) -> str:
+    """Return the text after a label of the charge sheet."""
     text = CASE_PATH.read_text(encoding="utf-8")
-    match = re.search(r"^- \*\*What happened:\*\* (.+)$", text, re.MULTILINE)
+    match = re.search(rf"^- \*\*{label}:\*\* (.+)$", text, re.MULTILINE)
     assert match is not None
     return match.group(1)
+
+
+def case_background() -> str:
+    return case_text("What happened")
+
+
+def case_question() -> str:
+    return case_text("Question")
 
 
 def case_facts() -> list[str]:

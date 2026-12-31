@@ -1,45 +1,34 @@
-"""Reads the text that a visitor sees from the HTML of a page."""
+"""Reads the text that a visitor sees from a page, or from one part of it."""
 
-from html.parser import HTMLParser
-
+from page_tree import Element, read_page
 from run_helpers import flat
 
-HIDDEN_TAGS = {"script", "style", "title"}
-INLINE_TAGS = {"a", "b", "code", "em", "i", "small", "span", "strong", "td", "th"}
+# A picture is hidden too, because the letters in it are not text of the page.
+HIDDEN_TAGS = {"script", "style", "svg", "title"}
+INLINE_TAGS = {"b", "code", "em", "i", "small", "span", "strong", "td", "th"}
 
 
-class PageReader(HTMLParser):
-    """Collects the text a visitor sees, with a line break around each block."""
+def page_lines(source: str | Element) -> str:
+    """Return the text with a line break around each block."""
+    return node_text(read_page(source) if isinstance(source, str) else source)
 
-    def __init__(self) -> None:
-        super().__init__()
-        self.text = ""
-        self._open_tag = ""
 
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag in HIDDEN_TAGS or tag == "pre":
-            self._open_tag = tag
-        self.text += " " if tag in INLINE_TAGS else "\n"
+def visible_text(source: str | Element) -> str:
+    return flat(page_lines(source))
 
-    def handle_endtag(self, tag: str) -> None:
-        if tag == self._open_tag:
-            self._open_tag = ""
-        self.text += " " if tag in ("td", "th") else ""
-        self.text += "" if tag in INLINE_TAGS else "\n"
 
-    def handle_data(self, data: str) -> None:
-        if self._open_tag in HIDDEN_TAGS:
-            return
+def node_text(node: Element | str, is_pre: bool = False) -> str:
+    if isinstance(node, str):
         # A browser keeps the line breaks of a text only inside <pre>.
-        self.text += data if self._open_tag == "pre" else data.replace("\n", " ")
+        return node if is_pre else node.replace("\n", " ")
+    if node.tag in HIDDEN_TAGS:
+        return " "
 
-
-def page_lines(html: str) -> str:
-    reader = PageReader()
-    reader.feed(html)
-    reader.close()
-    return reader.text
-
-
-def visible_text(html: str) -> str:
-    return flat(page_lines(html))
+    is_pre = is_pre or node.tag == "pre"
+    text = "".join(node_text(child, is_pre) for child in node.children)
+    if node.tag == "a":
+        # A link can stand inside a sentence, so it adds no space.
+        return text
+    if node.tag in ("td", "th"):
+        return f" {text} "
+    return f" {text}" if node.tag in INLINE_TAGS else f"\n{text}\n"

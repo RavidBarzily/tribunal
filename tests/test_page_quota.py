@@ -5,14 +5,14 @@ from pathlib import Path
 import pytest
 
 from answers import AGENTS
-from page_helpers import (
+from page_helpers import PageBench
+from page_messages import (
     BAD_ADDRESS,
     BUSY,
     DAILY_LIMIT,
     QUOTA_LOW,
     QUOTA_UNKNOWN,
     QUOTA_USED,
-    PageBench,
 )
 
 QUOTA_MESSAGES = [QUOTA_USED, QUOTA_LOW, QUOTA_UNKNOWN]

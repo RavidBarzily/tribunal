@@ -1,4 +1,4 @@
-"""One page with its fakes, and the texts it must show."""
+"""One page with its fakes, and the states it can be in."""
 
 import json
 import threading
@@ -8,8 +8,8 @@ from typing import Any
 
 from answers import AGENTS, BROKEN_JSON, mark, valid_answer
 from page_fakes import (
-    LATER_ID,
     STORED_ID,
+    UTC_ID,
     FakeClock,
     FakeDatabase,
     FakeQuota,
@@ -19,35 +19,22 @@ from page_fakes import (
     write_trial,
 )
 from page_text import visible_text
-from run_helpers import make_client, run_case, shared_models
+from run_helpers import CASE_PATH, PROMPTS_DIR, make_client, run_case, shared_models
 from tribunal.run import RunResult
 
 VISITOR = "203.0.113.7"
 OTHER_VISITOR = "198.51.100.4"
 PROXY = "192.0.2.10"
 
-RUNNING = "A trial is running."
-NOT_STARTED = "No trial was started: "
-BUSY = f"{NOT_STARTED}a trial is already running."
-BAD_ADDRESS = f"{NOT_STARTED}the visitor address is not valid."
-DAILY_LIMIT = (
-    f"{NOT_STARTED}the limit is 2 trials per day for one address."
-    " It resets at 00:00 UTC."
-)
-QUOTA_USED = (
-    f"{NOT_STARTED}the daily quota of free requests is used up. It resets at 00:00 UTC."
-)
-QUOTA_LOW = (
-    f"{NOT_STARTED}too few free requests are left for a full trial."
-    " The quota resets at 00:00 UTC."
-)
-QUOTA_UNKNOWN = f"{NOT_STARTED}the number of free requests left cannot be read."
-TRIAL_FAILED = "The trial failed."
-LAST_COMPLETE = "Last complete trial: "
-SEPARATE = "This is a separate trial from the failed one above."
-READ_FAILED = "The database cannot be read."
-NOT_SAVED = "This trial was not saved in the database."
-
+SOURCES = ["own", "database", "runs"]
+PAGE_STATES = [
+    "idle",
+    "running",
+    "refused",
+    "failed judge",
+    "failed advocate",
+    "unexpected error",
+]
 WAIT_SECONDS = 10
 
 
@@ -80,7 +67,13 @@ class PageBench:
         from tribunal.web_page import TribunalPage
 
         self.page = TribunalPage(
-            self._run_trial, self.runs_dir, self.quota, self.database, self.clock
+            self._run_trial,
+            self.runs_dir,
+            self.quota,
+            self.database,
+            self.clock,
+            self.case_options.get("case_path", CASE_PATH),
+            self.case_options.get("prompts_dir", PROMPTS_DIR),
         )
 
     def open(self, refusal: str = "") -> str:
@@ -116,12 +109,14 @@ class PageBench:
         assert self.num_started == num_before + 1
         return self.open()
 
-    def _run_trial(self) -> RunResult:
+    def _run_trial(self, progress: Any) -> RunResult:
         self._starts.append(threading.current_thread().name)
         assert self._gate.wait(timeout=WAIT_SECONDS)
         if self.trial_error is not None:
             raise self.trial_error
-        return run_case(self._tmp_path, self.client, **self.case_options)
+        return run_case(
+            self._tmp_path, self.client, progress=progress, **self.case_options
+        )
 
 
 def fresh_mark(agent: str) -> str:
@@ -157,17 +152,35 @@ def make_bench(tmp_path: Path, trial_end: str) -> PageBench:
     return bench
 
 
+def open_in_state(bench: PageBench, state: str) -> str:
+    """Bring the page of make_bench into one of PAGE_STATES, and return its text."""
+    if state == "idle":
+        return bench.open()
+    if state == "refused":
+        bench.quota.answer = 0
+        return bench.press()
+    if state == "running":
+        bench.hold()
+        page = bench.press()
+        bench.finish()
+        return page
+    return bench.run_one()
+
+
+def show_stored(bench: PageBench, source: str, trial: Any) -> str:
+    """Make this the only trial of the "database" or of "runs", and show it."""
+    bench.database.trials = [trial] if source == "database" else []
+    if source == "runs":
+        write_trial(bench.runs_dir, trial)
+    bench.restart()
+    return bench.open()
+
+
 def show_trial(tmp_path: Path, source: str, scripts: Scripts) -> PageBench:
     """Show a trial of this server ("own"), of the "database" or of "runs"."""
     bench = PageBench(tmp_path, scripts)
     if source == "own":
         bench.run_one()
-        return bench
-
-    trial = make_trial(tmp_path, LATER_ID, scripts)
-    bench.database.trials = [trial] if source == "database" else []
-    if source == "runs":
-        write_trial(bench.runs_dir, trial)
-    bench.restart()
-    bench.open()
+    else:
+        show_stored(bench, source, make_trial(tmp_path, UTC_ID, scripts))
     return bench

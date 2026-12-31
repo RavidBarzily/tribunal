@@ -4,16 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from page_helpers import (
-    BAD_ADDRESS,
-    BUSY,
-    DAILY_LIMIT,
-    NOT_STARTED,
-    OTHER_VISITOR,
-    VISITOR,
-    PageBench,
-    make_bench,
-)
+from page_helpers import OTHER_VISITOR, VISITOR, PageBench, make_bench
+from page_messages import BAD_ADDRESS, BUSY, DAILY_LIMIT, NOT_STARTED
 
 
 def assert_limit_reached(bench: PageBench, address: str = VISITOR) -> None:

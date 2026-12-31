@@ -3,13 +3,23 @@
 import json
 import threading
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from answers import AGENTS, valid_answer
 from tribunal.model_client import ModelReply
 
 Step = str | ModelReply | Exception
+
+HOLD_SECONDS = 10
+
+
+@dataclass
+class Hold:
+    """Says when a held call has started, and when it may go on."""
+
+    reached: threading.Event = field(default_factory=threading.Event)
+    released: threading.Event = field(default_factory=threading.Event)
 
 
 @dataclass
@@ -40,6 +50,7 @@ class FakeClient:
         self.finished = {agent: threading.Event() for agent in AGENTS}
         self.before_reply: Callable[[Call], None] | None = None
         self._scripts = {agent: list(steps) for agent, steps in scripts.items()}
+        self._holds: dict[tuple[str, int], Hold] = {}
         self._lock = threading.Lock()
         self._headings = {
             prompt_body(prompts_dir, agent).splitlines()[0]: agent for agent in AGENTS
@@ -49,6 +60,7 @@ class FakeClient:
         agent = self._find_agent(system_prompt)
         call = Call(agent, model, system_prompt, user_message)
         step = self._start(call)
+        self._wait_if_held(agent)
         if self.before_reply is not None:
             self.before_reply(call)
         self._finish(agent)
@@ -60,6 +72,17 @@ class FakeClient:
         return ModelReply(
             text=step, model=model, input_tokens=10, output_tokens=20, cost=0.0
         )
+
+    def hold(self, agent: str, call_number: int = 1) -> None:
+        """Keep one call of the agent open until release_all is called."""
+        self._holds[agent, call_number] = Hold()
+
+    def wait_until_held(self, agent: str, call_number: int = 1) -> None:
+        assert self._holds[agent, call_number].reached.wait(HOLD_SECONDS)
+
+    def release_all(self) -> None:
+        for hold in self._holds.values():
+            hold.released.set()
 
     def calls_of(self, agent: str) -> list[Call]:
         return [call for call in self.calls if call.agent == agent]
@@ -81,6 +104,12 @@ class FakeClient:
             if steps:
                 return steps.pop(0)
         return json.dumps(valid_answer(call.agent))
+
+    def _wait_if_held(self, agent: str) -> None:
+        hold = self._holds.get((agent, len(self.calls_of(agent))))
+        if hold is not None:
+            hold.reached.set()
+            hold.released.wait(HOLD_SECONDS)
 
     def _finish(self, agent: str) -> None:
         with self._lock:

@@ -70,6 +70,11 @@ def test_both_files_exist(tmp_path: Path, scripts: dict[str, list[Step]]) -> Non
     assert result.status in read_protocol(result)
 
 
+def test_protocol_names_run_id(tmp_path: Path) -> None:
+    result = run_case(tmp_path, make_client())
+    assert result.run_dir.name in read_protocol(result)
+
+
 def test_protocol_has_all_parts(tmp_path: Path) -> None:
     protocol = read_protocol(run_case(tmp_path, make_client()))
     assert "COMPLETE" in protocol

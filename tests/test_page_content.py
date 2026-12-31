@@ -17,30 +17,29 @@ from answers import (
 )
 from page_fakes import STORED_ID, make_trial
 from page_helpers import (
-    LAST_COMPLETE,
-    RUNNING,
-    SEPARATE,
-    TRIAL_FAILED,
+    PAGE_STATES,
+    SOURCES,
     PageBench,
     fresh_mark,
     fresh_scripts,
     make_bench,
+    open_in_state,
     show_trial,
 )
-from page_text import page_lines
+from page_messages import (
+    ADVOCATE_FAILED,
+    JUDGE_FAILED,
+    RUNNING,
+    SEPARATE,
+    TRIAL_FAILED,
+)
+from page_screens import last_date, last_screen, top_screen, trial_date
+from page_text import page_lines, visible_text
 from run_helpers import VERDICT, case_background, case_facts, flat
 from test_charge_sheet import write_case
 from test_screen import assert_background_shown, assert_only_failure_named, positions
 
 RELOAD_TAG = '<meta http-equiv="refresh" content="10; url=/">'
-PAGE_STATES = [
-    "idle",
-    "running",
-    "refused",
-    "failed judge",
-    "failed advocate",
-    "unexpected error",
-]
 
 
 def fresh_agents(page: str) -> list[str]:
@@ -50,33 +49,24 @@ def fresh_agents(page: str) -> list[str]:
 
 def failed_part(bench: PageBench) -> str:
     """Return the lines above the last COMPLETE trial."""
-    return page_lines(bench.html_pages[-1]).split(LAST_COMPLETE)[0]
+    return page_lines(top_screen(bench.html_pages[-1]))
 
 
 @pytest.mark.parametrize("state", PAGE_STATES)
 def test_complete_trial_always_shown(tmp_path: Path, state: str) -> None:
     bench = make_bench(tmp_path, state)
-    if state == "idle":
-        page = bench.open()
-    elif state == "running":
-        bench.hold()
-        page = bench.press()
-        bench.finish()
-    elif state == "refused":
-        bench.quota.answer = 0
-        page = bench.press()
-    else:
-        page = bench.run_one()
+    open_in_state(bench, state)
 
-    assert LAST_COMPLETE + STORED_ID in page
-    complete_part = page.split(LAST_COMPLETE)[1]
+    html = bench.html_pages[-1]
+    assert last_date(html) == trial_date(STORED_ID)
+    complete_part = visible_text(last_screen(html))
     assert [agent for agent in AGENTS if mark(agent) not in complete_part] == []
 
 
-@pytest.mark.parametrize("source", ["own", "database", "runs"])
+@pytest.mark.parametrize("source", SOURCES)
 def test_complete_trial_in_order(tmp_path: Path, source: str) -> None:
     bench = show_trial(tmp_path, source, {})
-    page = flat(page_lines(bench.html_pages[-1])).split(LAST_COMPLETE)[1]
+    page = visible_text(last_screen(bench.html_pages[-1]))
     reasons: list[str] = []
     for agent in JUDGES:
         reasons.extend(item["reason"] for item in judge_answer(agent)["reasons"])
@@ -100,11 +90,12 @@ def test_own_trial_becomes_the_last(tmp_path: Path) -> None:
     later_trial = make_trial(tmp_path, "20991231-235959-ffffff")
     bench.database.trials.append(later_trial)
     bench.restart()
-    assert LAST_COMPLETE + later_trial.run_id in bench.open()
+    assert trial_date(later_trial.run_id) in bench.open()
 
     page = bench.run_one()
-    assert LAST_COMPLETE + bench.database.trials[-1].run_id in page
-    assert later_trial.run_id not in page
+    own_date = trial_date(bench.database.trials[-1].run_id)
+    assert last_date(bench.html_pages[-1]) == own_date
+    assert trial_date(later_trial.run_id) not in page
 
 
 def test_failed_judge_page(tmp_path: Path) -> None:
@@ -113,7 +104,7 @@ def test_failed_judge_page(tmp_path: Path) -> None:
     page = bench.run_one()
     top_lines = failed_part(bench)
 
-    assert "INCOMPLETE" in top_lines
+    assert JUDGE_FAILED in top_lines
     assert_background_shown(flat(top_lines))
     assert_only_failure_named(top_lines, "judge_b")
     for agent in ADVOCATES:
@@ -129,7 +120,7 @@ def test_failed_advocate_page(tmp_path: Path) -> None:
     page = bench.run_one()
     top_lines = failed_part(bench)
 
-    assert "INCOMPLETE" in top_lines
+    assert ADVOCATE_FAILED in top_lines
     assert_background_shown(flat(top_lines))
     assert_only_failure_named(top_lines, "jon_snow")
     assert fresh_agents(page) == []
@@ -147,18 +138,18 @@ def test_missing_part_is_named(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     ("trial_end", "text"),
-    [("failed judge", "INCOMPLETE"), ("unexpected error", TRIAL_FAILED)],
+    [("failed judge", JUDGE_FAILED), ("unexpected error", TRIAL_FAILED)],
 )
 def test_failed_trial_comes_first(tmp_path: Path, trial_end: str, text: str) -> None:
     page = make_bench(tmp_path, trial_end).run_one()
     assert SEPARATE in page
-    assert page.index(text) < page.index(LAST_COMPLETE)
+    assert page.index(text) < page.index(trial_date(STORED_ID))
 
 
 @pytest.mark.parametrize("event", ["next trial", "restart"])
 def test_failed_trial_disappears(tmp_path: Path, event: str) -> None:
     bench = make_bench(tmp_path, "failed judge")
-    assert "INCOMPLETE" in bench.run_one()
+    assert JUDGE_FAILED in bench.run_one()
     if event == "next trial":
         bench.hold()
         page = bench.press()
@@ -167,9 +158,9 @@ def test_failed_trial_disappears(tmp_path: Path, event: str) -> None:
         bench.restart()
         page = bench.open()
 
-    assert "INCOMPLETE" not in page
+    assert JUDGE_FAILED not in page
     assert fresh_agents(page) == []
-    assert LAST_COMPLETE + STORED_ID in page
+    assert last_date(bench.html_pages[-1]) == trial_date(STORED_ID)
 
 
 def test_running_page_reloads(tmp_path: Path) -> None:

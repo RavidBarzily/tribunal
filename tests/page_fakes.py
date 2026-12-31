@@ -9,10 +9,11 @@ from typing import Any
 from fake_client import Step
 from run_helpers import make_client, read_protocol, run_case
 
-# The IDs are in order of time.
+# The IDs are in order of time. Only the last one has a time zone.
 STORED_ID = "20260101-120000-aaaaaa"
 LATER_ID = "20260102-120000-bbbbbb"
 LAST_ID = "20260103-120000-cccccc"
+UTC_ID = "20270102-160310Z-5e2817"
 
 Scripts = dict[str, list[Step]]
 
